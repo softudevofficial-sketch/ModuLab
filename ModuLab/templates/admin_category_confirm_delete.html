@@ -1,0 +1,75 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Eliminar {{ obj.name }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li><a href="{% url 'custom_admin_products' %}">Catálogo</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                {% if type == 'subcategory' %}
+                <li><a href="{% url 'custom_admin_products' %}?tab=subcategories">Subcategorías</a></li>
+                {% else %}
+                <li><a href="{% url 'custom_admin_products' %}?tab=categories">Categorías</a></li>
+                {% endif %}
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">Eliminar</li>
+            </ol>
+        </nav>
+    </div>
+</header>
+
+<div class="confirm-wrap">
+    <section class="confirm-card" aria-labelledby="confirm-title">
+        <span class="confirm-icon" aria-hidden="true"><i class="bi {% if type == 'subcategory' %}bi-diagram-3{% else %}bi-tags{% endif %}"></i></span>
+        <h1 class="confirm-title" id="confirm-title">
+            {% if type == 'subcategory' %}¿Eliminar la subcategoría «{{ obj.name }}»?{% else %}¿Eliminar la categoría «{{ obj.name }}»?{% endif %}
+        </h1>
+        <p class="confirm-text">
+            {% if type == 'subcategory' %}
+                Esta subcategoría pertenece a <strong>{{ obj.category.name }}</strong> y
+                {% if products_count %}tiene <strong>{{ products_count }} producto{{ products_count|pluralize }}</strong> asociado{{ products_count|pluralize }}.
+                {% else %}no tiene productos asociados.{% endif %}
+            {% else %}
+                {% if products_count or subcategories_count %}
+                    Contiene <strong>{{ products_count }} producto{{ products_count|pluralize }}</strong>
+                    y <strong>{{ subcategories_count }} subcategoría{{ subcategories_count|pluralize }}</strong>.
+                {% else %}
+                    Esta categoría está vacía: no tiene productos ni subcategorías.
+                {% endif %}
+            {% endif %}
+            Esta acción no se puede deshacer.
+        </p>
+
+        {% if products_count or subcategories_count %}
+        <div class="confirm-note" role="note">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <span>
+                {% if type == 'subcategory' %}
+                    Los productos asociados no se borrarán, pero quedarán sin subcategoría.
+                {% else %}
+                    {% if products_count %}Los {{ products_count }} producto{{ products_count|pluralize }} de esta categoría también se eliminarán.{% endif %}
+                    {% if subcategories_count %} Las {{ subcategories_count }} subcategoría{{ subcategories_count|pluralize }} asociadas también se eliminarán.{% endif %}
+                {% endif %}
+            </span>
+        </div>
+        {% endif %}
+
+        <div class="confirm-actions">
+            <a href="{% if type == 'subcategory' %}{% url 'custom_admin_products' %}?tab=subcategories{% else %}{% url 'custom_admin_products' %}?tab=categories{% endif %}" class="btn btn-soft btn-lg">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Cancelar
+            </a>
+            <form method="post" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-lg w-100">
+                    <i class="bi bi-trash3" aria-hidden="true"></i> Sí, eliminar
+                </button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

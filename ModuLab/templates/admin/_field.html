@@ -1,0 +1,20 @@
+<div class="field{% if span %} col-span{% endif %}">
+    {% if field.field.widget.input_type == 'checkbox' %}
+    <div class="switch-card">
+        {{ field }}
+        <div class="switch-text">
+            <label class="switch-title" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {% if field.help_text %}<span class="switch-desc">{{ field.help_text }}</span>{% endif %}
+        </div>
+    </div>
+    {% else %}
+    <label class="form-label" for="{{ field.id_for_label }}">
+        {{ field.label }}{% if field.field.required %}<span class="required-mark" title="Campo obligatorio" aria-label="obligatorio">*</span>{% endif %}
+    </label>
+    {{ field }}
+    {% if field.help_text %}<span class="field-help">{{ field.help_text }}</span>{% endif %}
+    {% endif %}
+    {% if field.errors %}
+    <span class="field-error" role="alert">{{ field.errors|join:" " }}</span>
+    {% endif %}
+</div>

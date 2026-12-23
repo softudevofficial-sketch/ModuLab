@@ -1,0 +1,620 @@
+{% extends "shop/base.html" %}
+{% load static humanize shop_extras %}
+
+{% block title %}Catálogo de mesas antivibratorias | ModuLab{% endblock %}
+{% block body_class %}page-catalog{% endblock %}
+
+{% block content %}
+<div class="catalog-page" id="catalogo">
+
+  <!-- Intro -->
+  <section class="catalog-intro">
+    <div>
+      <p class="cat-eyebrow"><span class="cat-eyebrow-line"></span>ESTABILIDAD SIN CONCESIONES</p>
+      <h1>Catálogo de mesas<br class="d-none d-sm-block"> antivibratorias<span class="accent">.</span></h1>
+      <p class="intro-description">La base de un trabajo preciso. Encuentra la mesa ideal para tu laboratorio y configúrala según tus necesidades.</p>
+    </div>
+    <div class="intro-note">
+      <span class="small-cross" aria-hidden="true">+</span>
+      <p>Diseñadas para rendir.<br><strong>Configuradas para ti.</strong></p>
+      <span class="intro-note-line" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <!-- Formulario único: filtros + búsqueda + orden -->
+  <form class="catalog-layout" id="catalog-form" method="get" action="{% url 'shop:catalogo' %}">
+
+    <!-- FILTROS (aside) -->
+    <aside class="cat-filters" id="catFilters" aria-label="Filtros del catálogo">
+      <div class="cat-filters-head">
+        <span>
+          <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></svg>
+          Filtrar productos
+        </span>
+        <button type="button" class="cat-filters-close" id="catFiltersClose" aria-label="Cerrar filtros">
+          <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Categorías -->
+      <fieldset class="cat-filter-group">
+        <legend class="cat-filter-legend">Categoría</legend>
+        <div class="cat-filter-options">
+          {% for cat in categories %}
+          {% if cat.total_products == 0 and cat.slug not in active_categories %}
+          <label class="cat-filter-option is-disabled" title="Sin productos disponibles por ahora">
+            <input type="checkbox" name="category" value="{{ cat.slug }}" disabled>
+            <span>{{ cat.name }}</span>
+            <small>0</small>
+          </label>
+          {% else %}
+          <label class="cat-filter-option">
+            <input type="checkbox" name="category" value="{{ cat.slug }}" {% if cat.slug in active_categories %}checked{% endif %}>
+            <span>{{ cat.name }}</span>
+            <small>{{ cat.total_products }}</small>
+          </label>
+          {% endif %}
+          {% empty %}
+          <p class="product-description">No hay categorías disponibles.</p>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <!-- Precio -->
+      <fieldset class="cat-filter-group">
+        <legend class="cat-filter-legend">Precio (COP)</legend>
+        <div class="cat-price-inputs">
+          <label for="catMinPrice">Mín.
+            <input type="number" id="catMinPrice" name="min_price" inputmode="numeric" min="0" placeholder="{{ abs_min_price }}" value="{{ min_price|default:'' }}" aria-describedby="catPriceHint">
+          </label>
+          <label for="catMaxPrice">Máx.
+            <input type="number" id="catMaxPrice" name="max_price" inputmode="numeric" min="0" placeholder="{{ abs_max_price }}" value="{{ max_price|default:'' }}" aria-describedby="catPriceHint">
+          </label>
+        </div>
+        <p class="cat-price-hint" id="catPriceHint">Rango disponible: ${{ abs_min_price|intcomma }} – ${{ abs_max_price|intcomma }} COP</p>
+        <button type="submit" class="cat-price-apply">Aplicar rango</button>
+      </fieldset>
+
+      {% if show_extra_filters %}
+        {% if brands %}
+        <!-- Marca -->
+        <fieldset class="cat-filter-group">
+          <legend class="cat-filter-legend">{{ brand_label }}</legend>
+          <div class="cat-filter-options">
+            {% for brand in brands %}
+            <label class="cat-filter-option">
+              <input type="checkbox" name="brand" value="{{ brand }}" {% if brand in active_brands %}checked{% endif %}>
+              <span>{{ brand }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endif %}
+
+        {% if formats %}
+        <!-- Formato -->
+        <fieldset class="cat-filter-group">
+          <legend class="cat-filter-legend">Formato</legend>
+          <div class="cat-filter-options">
+            {% for fmt in formats %}
+            <label class="cat-filter-option">
+              <input type="checkbox" name="format" value="{{ fmt }}" {% if fmt in active_formats %}checked{% endif %}>
+              <span>{{ fmt }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endif %}
+
+        {% if product_types %}
+        <!-- Tipo de producto -->
+        <fieldset class="cat-filter-group">
+          <legend class="cat-filter-legend">Tipo de producto</legend>
+          <div class="cat-filter-options">
+            {% for type in product_types %}
+            <label class="cat-filter-option">
+              <input type="checkbox" name="product_type" value="{{ type.slug }}" {% if type.slug in active_product_types %}checked{% endif %}>
+              <span>{{ type.name }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        {% endif %}
+      {% endif %}
+
+      <a href="{% url 'shop:catalogo' %}" class="cat-clear-filters">
+        <svg aria-hidden="true" fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        Limpiar filtros
+      </a>
+
+      <div class="filter-help">
+        <svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M14 17H5"></path><path d="M19 7h-9"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg>
+        <h3>Cada proyecto es único.</h3>
+        <p>Personaliza dimensiones, materiales y accesorios en el detalle de cada mesa.</p>
+        <span>Tu mesa, a tu medida
+          <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+        </span>
+      </div>
+
+      <!-- Acciones solo visibles en móvil -->
+      <div class="cat-filter-actions">
+        <button type="submit" class="btn-apply">Aplicar filtros</button>
+        <a href="{% url 'shop:catalogo' %}" class="btn-reset">Limpiar filtros</a>
+      </div>
+    </aside>
+
+    <!-- RESULTADOS -->
+    <section class="cat-results" aria-label="Resultados del catálogo">
+      <div class="catalog-toolbar">
+        <div class="cat-search" role="search">
+          <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+          <input type="search" name="q" id="catSearchInput" placeholder="Buscar por modelo, referencia..." value="{{ query|default:'' }}" aria-label="Buscar productos" autocomplete="off" enterkeyhint="search">
+          <button type="button" id="catClearSearch" class="cat-search-clear d-none" aria-label="Borrar búsqueda" title="Borrar búsqueda">
+            <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          </button>
+          <button type="submit" class="cat-search-submit" aria-label="Buscar">
+            <svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="15" xmlns="http://www.w3.org/2000/svg"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+            <span>Buscar</span>
+          </button>
+        </div>
+
+        <button type="button" class="mobile-filters" id="catFiltersOpen" aria-label="Mostrar filtros" aria-controls="catFilters" aria-expanded="false">
+          <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></svg>
+          <span class="cat-filter-count" id="catFilterCount" {% if not active_filter_count %}hidden{% endif %}>{{ active_filter_count }}</span>
+        </button>
+
+        <select name="sort" id="catSort" class="sort-select" aria-label="Ordenar productos">
+          <option value="recommended" {% if sort == 'recommended' or not sort %}selected{% endif %}>Recomendados</option>
+          <option value="price-asc" {% if sort == 'price-asc' %}selected{% endif %}>Precio: menor a mayor</option>
+          <option value="price-desc" {% if sort == 'price-desc' %}selected{% endif %}>Precio: mayor a menor</option>
+        </select>
+      </div>
+
+      {% if query or active_categories or min_price or max_price or active_brands or active_formats or active_product_types %}
+      <!-- Chips de filtros activos -->
+      <div class="cat-active-filters" aria-label="Filtros activos">
+        <span class="cat-active-label">Filtros activos</span>
+
+        {% if query %}
+        <a class="cat-chip" href="?{% query_remove 'q' %}" title="Quitar búsqueda">
+          <span>«{{ query }}»</span>
+          <span class="cat-chip-x" aria-hidden="true">×</span>
+        </a>
+        {% endif %}
+
+        {% for cat in categories %}
+          {% if cat.slug in active_categories %}
+          <a class="cat-chip" href="?{% query_toggle 'category' cat.slug %}" title="Quitar categoría {{ cat.name }}">
+            <span>{{ cat.name }}</span>
+            <span class="cat-chip-x" aria-hidden="true">×</span>
+          </a>
+          {% endif %}
+        {% endfor %}
+
+        {% if min_price or max_price %}
+        <a class="cat-chip" href="?{% query_remove 'min_price' 'max_price' %}" title="Quitar rango de precio">
+          <span>Precio: {% if min_price %}${{ min_price|intcomma }}{% else %}$0{% endif %} – {% if max_price %}${{ max_price|intcomma }}{% else %}sin límite{% endif %}</span>
+          <span class="cat-chip-x" aria-hidden="true">×</span>
+        </a>
+        {% endif %}
+
+        {% for brand in active_brands %}
+        <a class="cat-chip" href="?{% query_toggle 'brand' brand %}" title="Quitar marca {{ brand }}">
+          <span>{{ brand }}</span>
+          <span class="cat-chip-x" aria-hidden="true">×</span>
+        </a>
+        {% endfor %}
+
+        {% for fmt in active_formats %}
+        <a class="cat-chip" href="?{% query_toggle 'format' fmt %}" title="Quitar formato {{ fmt }}">
+          <span>{{ fmt }}</span>
+          <span class="cat-chip-x" aria-hidden="true">×</span>
+        </a>
+        {% endfor %}
+
+        {% for type in product_types %}
+          {% if type.slug in active_product_types %}
+          <a class="cat-chip" href="?{% query_toggle 'product_type' type.slug %}" title="Quitar tipo {{ type.name }}">
+            <span>{{ type.name }}</span>
+            <span class="cat-chip-x" aria-hidden="true">×</span>
+          </a>
+          {% endif %}
+        {% endfor %}
+
+        <a class="cat-chip-clear" href="{% url 'shop:catalogo' %}">Limpiar todo</a>
+      </div>
+      {% endif %}
+
+      <div class="results-bar">
+        <p class="results-summary" aria-live="polite">
+          {% if total_results %}
+          <strong>Mostrando {{ products.start_index }}–{{ products.end_index }} de {{ total_results }} producto{{ total_results|pluralize:"s" }}</strong>
+          {% else %}
+          <strong>0 productos</strong>
+          {% endif %}
+          <span class="results-suffix">{% if query %} para «{{ query }}»{% else %} para tu próximo proyecto{% endif %}</span>
+        </p>
+        <div class="view-switch" role="group" aria-label="Cambiar vista">
+          <button type="button" class="selected" data-view="grid" aria-label="Vista de cuadrícula" aria-pressed="true" title="Vista de cuadrícula">
+            <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><rect height="7" rx="1" width="7" x="3" y="3"></rect><rect height="7" rx="1" width="7" x="14" y="3"></rect><rect height="7" rx="1" width="7" x="14" y="14"></rect><rect height="7" rx="1" width="7" x="3" y="14"></rect></svg>
+          </button>
+          <button type="button" data-view="list" aria-label="Vista de lista" aria-pressed="false" title="Vista de lista">
+            <svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17" xmlns="http://www.w3.org/2000/svg"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Rejilla de productos -->
+      <div class="cat-grid" id="catGrid">
+        {% for product in products %}
+        <article class="cat-card">
+          <a class="cat-photo" href="{{ product.get_absolute_url }}" aria-label="Ver {{ product.name }}">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+            {% else %}
+            <img src="{% static 'img/no_image.png' %}" alt="{{ product.name }}" loading="lazy">
+            {% endif %}
+
+            {% if product.stock == 0 %}
+            <span class="cat-badge">Bajo pedido</span>
+            {% elif product.stock <= 3 %}
+            <span class="cat-badge featured-badge">Últimas unidades</span>
+            {% endif %}
+
+            <span class="image-arrow" aria-hidden="true">
+              <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg>
+            </span>
+          </a>
+
+          <div class="cat-body">
+            <div class="cat-meta">
+              <span class="cat-category">{{ product.category }}</span>
+              <span class="product-ref">{% if product.model %}{{ product.model }}{% else %}Ref. {{ product.id|stringformat:"04d" }}{% endif %}</span>
+            </div>
+
+            <h2><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h2>
+
+            <p class="product-description">{% if product.description %}{{ product.description|striptags|truncatechars:95 }}{% else %}Mobiliario técnico de precisión diseñado para ofrecer estabilidad y rendimiento en tu laboratorio.{% endif %}</p>
+
+            <div class="product-specs">
+              {% if product.format %}
+              <span>
+                <svg aria-hidden="true" fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>
+                {{ product.format }}
+              </span>
+              {% endif %}
+              {% if product.brand %}
+              <span>
+                <svg aria-hidden="true" fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>
+                {{ product.brand }}
+              </span>
+              {% endif %}
+              {% if product.model %}
+              <span>
+                <svg aria-hidden="true" fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"></path><path d="M7 7h.01"></path></svg>
+                {{ product.model }}
+              </span>
+              {% endif %}
+              {% if not product.format and not product.brand and not product.model %}
+              <span>
+                <svg aria-hidden="true" fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>
+                {% if product.product_type %}{{ product.product_type.name }}{% else %}A medida{% endif %}
+              </span>
+              <span>
+                <svg aria-hidden="true" fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="13" xmlns="http://www.w3.org/2000/svg"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>
+                {{ product.category }}
+              </span>
+              {% endif %}
+            </div>
+
+            <div class="cat-bottom">
+              <div class="cat-price-block">
+                <span class="price-label">Desde</span>
+                <strong class="cat-price">{{ product.price_cop }}</strong>
+                {% if product.stock == 0 %}
+                <span class="availability on-request"><i></i>Bajo pedido</span>
+                {% else %}
+                <span class="availability"><i></i>Disponible</span>
+                {% endif %}
+              </div>
+              <a class="product-link" href="{{ product.get_absolute_url }}">
+                Ver producto
+                <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="M7 7h10v10"></path><path d="M17 7 7 17"></path></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+        {% empty %}
+        <div class="empty-results">
+          <div class="empty-results-icon"><i class="bi bi-box-seam"></i></div>
+          <h3>{% if query or request.GET %}Sin resultados para tu búsqueda{% else %}Aún no hay productos publicados{% endif %}</h3>
+          <p>{% if query or request.GET %}No encontramos coincidencias con los filtros aplicados. Prueba limpiando la búsqueda o ajustando los filtros.{% else %}Estamos preparando las soluciones técnicas de nuestro catálogo. Si necesitas asesoría o cotización a medida, contáctanos.{% endif %}</p>
+          <div class="empty-results-actions">
+            {% if query or request.GET %}
+            <a href="{% url 'shop:catalogo' %}" class="btn-empty-primary">Ver todo el catálogo</a>
+            {% endif %}
+            <a href="{% url 'shop:contact' %}" class="btn-empty-secondary">Solicitar asesoría</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Paginación -->
+      {% if is_paginated %}
+      <nav class="cat-pagination" aria-label="Paginación de productos">
+        <ul class="cat-pagination-list">
+          {% if products.has_previous %}
+          <li class="cat-page-item">
+            <a class="cat-page-link" href="?{% query_replace page=products.previous_page_number %}#catGrid" aria-label="Página anterior" rel="prev">
+              <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="m15 18-6-6 6-6"></path></svg>
+            </a>
+          </li>
+          {% endif %}
+
+          {% if products.number > 3 %}
+          <li class="cat-page-item"><a class="cat-page-link" href="?{% query_replace page=1 %}#catGrid">1</a></li>
+          {% if products.number > 4 %}
+          <li class="cat-page-item cat-page-ellipsis" aria-hidden="true"><span class="cat-page-link">…</span></li>
+          {% endif %}
+          {% endif %}
+
+          {% for n in products.paginator.page_range %}
+            {% if products.number == n %}
+            <li class="cat-page-item active"><span class="cat-page-link" aria-current="page">{{ n }}</span></li>
+            {% elif n > products.number|add:'-3' and n < products.number|add:'3' %}
+            <li class="cat-page-item"><a class="cat-page-link" href="?{% query_replace page=n %}#catGrid">{{ n }}</a></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if products.number < products.paginator.num_pages|add:'-2' %}
+          {% if products.number < products.paginator.num_pages|add:'-3' %}
+          <li class="cat-page-item cat-page-ellipsis" aria-hidden="true"><span class="cat-page-link">…</span></li>
+          {% endif %}
+          <li class="cat-page-item"><a class="cat-page-link" href="?{% query_replace page=products.paginator.num_pages %}#catGrid">{{ products.paginator.num_pages }}</a></li>
+          {% endif %}
+
+          {% if products.has_next %}
+          <li class="cat-page-item">
+            <a class="cat-page-link" href="?{% query_replace page=products.next_page_number %}#catGrid" aria-label="Página siguiente" rel="next">
+              <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg>
+            </a>
+          </li>
+          {% endif %}
+        </ul>
+        <p class="cat-pagination-info">Página {{ products.number }} de {{ products.paginator.num_pages }}</p>
+      </nav>
+      {% endif %}
+
+      <p class="catalog-footnote">Precios orientativos. La configuración final puede modificar el precio.</p>
+    </section>
+  </form>
+
+  <!-- Fondo para el panel de filtros en móvil -->
+  <div class="cat-filters-overlay" id="catFiltersOverlay" aria-hidden="true"></div>
+
+  <!-- Beneficios -->
+  <section class="cat-benefits" aria-label="Ventajas de nuestras mesas">
+    <div>
+      <svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+      <span>
+        <strong>Precisión en cada detalle</strong>
+        <p>Una base estable para resultados fiables.</p>
+      </span>
+    </div>
+    <div>
+      <svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M14 17H5"></path><path d="M19 7h-9"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg>
+      <span>
+        <strong>Tu mesa, a tu medida</strong>
+        <p>Configuraciones que se adaptan a tu trabajo.</p>
+      </span>
+    </div>
+    <div>
+      <svg aria-hidden="true" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path></svg>
+      <span>
+        <strong>Menos vibración. Más confianza.</strong>
+        <p>Aislamiento para entornos exigentes.</p>
+      </span>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  (function () {
+    var page = document.getElementById('catalogo');
+    if (!page) return;
+
+    var form = document.getElementById('catalog-form');
+    var grid = document.getElementById('catGrid');
+    var sortSelect = document.getElementById('catSort');
+    var searchInput = document.getElementById('catSearchInput');
+    var clearSearch = document.getElementById('catClearSearch');
+    var filtersOpenBtn = document.getElementById('catFiltersOpen');
+    var filtersCloseBtn = document.getElementById('catFiltersClose');
+    var filtersOverlay = document.getElementById('catFiltersOverlay');
+    var filterCountBadge = document.getElementById('catFilterCount');
+    var applyBtn = page.querySelector('.cat-filter-actions .btn-apply');
+    var minPriceInput = document.getElementById('catMinPrice');
+    var maxPriceInput = document.getElementById('catMaxPrice');
+    var navEl = document.querySelector('nav');
+    var lastFocused = null;
+
+    var isMobile = function () { return window.innerWidth <= 767; };
+    var mobileQuery = window.matchMedia('(max-width: 767px)');
+
+    /* Altura real del navbar para toolbars sticky */
+    function syncNavHeight() {
+      if (navEl) page.style.setProperty('--cat-nav-height', navEl.offsetHeight + 'px');
+    }
+    syncNavHeight();
+    window.addEventListener('resize', syncNavHeight);
+
+    /* Conteo de filtros seleccionados (para badge y botón aplicar) */
+    function countPendingFilters() {
+      if (!form) return 0;
+      var count = form.querySelectorAll('input[type="checkbox"]:checked').length;
+      if (searchInput && searchInput.value.trim() !== '') count++;
+      if (minPriceInput && minPriceInput.value.trim() !== '') count++;
+      if (maxPriceInput && maxPriceInput.value.trim() !== '') count++;
+      return count;
+    }
+
+    function syncFilterCount() {
+      var count = countPendingFilters();
+      if (filterCountBadge) {
+        filterCountBadge.textContent = count;
+        filterCountBadge.hidden = count === 0;
+      }
+      if (applyBtn) {
+        applyBtn.textContent = count > 0 ? 'Aplicar filtros (' + count + ')' : 'Aplicar filtros';
+      }
+    }
+
+    /* Normaliza el formulario antes de enviar: rango de precio y URL limpia */
+    function prepareForm() {
+      if (!form) return;
+      if (minPriceInput && maxPriceInput) {
+        var minVal = parseFloat(minPriceInput.value);
+        var maxVal = parseFloat(maxPriceInput.value);
+        if (!isNaN(minVal) && !isNaN(maxVal) && minVal > maxVal) {
+          var tmp = minPriceInput.value;
+          minPriceInput.value = maxPriceInput.value;
+          maxPriceInput.value = tmp;
+        }
+      }
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (!el.name || el.type === 'checkbox' || el.type === 'submit' || el.type === 'button') return;
+        if (el.tagName === 'SELECT') {
+          if (el.name === 'sort' && el.value === 'recommended') {
+            el.disabled = true;
+            el.setAttribute('data-temp-disabled', '1');
+          }
+          return;
+        }
+        if (el.value.trim() === '') {
+          el.disabled = true;
+          el.setAttribute('data-temp-disabled', '1');
+        }
+      });
+    }
+
+    function restoreTempDisabled() {
+      if (!form) return;
+      form.querySelectorAll('[data-temp-disabled="1"]').forEach(function (el) {
+        el.disabled = false;
+        el.removeAttribute('data-temp-disabled');
+      });
+    }
+
+    if (form) form.addEventListener('submit', prepareForm);
+    window.addEventListener('pageshow', restoreTempDisabled);
+
+    function submitForm() {
+      if (!form) return;
+      if (typeof form.requestSubmit === 'function') form.requestSubmit();
+      else form.submit();
+    }
+
+    /* Filtros de checkbox: auto-aplicar en escritorio */
+    if (form) {
+      form.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          syncFilterCount();
+          if (!isMobile()) submitForm();
+        });
+      });
+    }
+
+    /* Precio: solo actualiza el conteo; se aplica con el botón o Enter */
+    [minPriceInput, maxPriceInput].forEach(function (inp) {
+      if (!inp) return;
+      inp.addEventListener('input', syncFilterCount);
+    });
+
+    /* Orden */
+    if (sortSelect) {
+      sortSelect.addEventListener('change', submitForm);
+    }
+
+    /* Buscador: botón para limpiar */
+    function syncClearSearch() {
+      if (!searchInput || !clearSearch) return;
+      clearSearch.classList.toggle('d-none', searchInput.value.trim() === '');
+    }
+    if (searchInput) {
+      syncClearSearch();
+      searchInput.addEventListener('input', function () {
+        syncClearSearch();
+        syncFilterCount();
+      });
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && searchInput.value !== '') {
+          e.preventDefault();
+          searchInput.value = '';
+          syncClearSearch();
+          syncFilterCount();
+        }
+      });
+    }
+    if (clearSearch) {
+      clearSearch.addEventListener('click', function () {
+        searchInput.value = '';
+        syncClearSearch();
+        syncFilterCount();
+        submitForm();
+      });
+    }
+
+    /* Panel de filtros en móvil */
+    function openFilters() {
+      lastFocused = document.activeElement;
+      page.classList.add('filters-open');
+      document.body.style.overflow = 'hidden';
+      if (filtersOpenBtn) filtersOpenBtn.setAttribute('aria-expanded', 'true');
+      if (filtersCloseBtn) filtersCloseBtn.focus();
+    }
+    function closeFilters() {
+      if (!page.classList.contains('filters-open')) return;
+      page.classList.remove('filters-open');
+      document.body.style.overflow = '';
+      if (filtersOpenBtn) filtersOpenBtn.setAttribute('aria-expanded', 'false');
+      if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+      lastFocused = null;
+    }
+    if (filtersOpenBtn) filtersOpenBtn.addEventListener('click', openFilters);
+    if (filtersCloseBtn) filtersCloseBtn.addEventListener('click', closeFilters);
+    if (filtersOverlay) filtersOverlay.addEventListener('click', closeFilters);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeFilters();
+    });
+    var onBreakpointChange = function (e) {
+      if (!e.matches) closeFilters();
+    };
+    if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', onBreakpointChange);
+    else if (mobileQuery.addListener) mobileQuery.addListener(onBreakpointChange);
+
+    /* Cambio de vista (cuadrícula / lista) */
+    var viewButtons = page.querySelectorAll('.view-switch button');
+    function setView(view) {
+      if (!grid) return;
+      grid.classList.toggle('is-list', view === 'list');
+      viewButtons.forEach(function (b) {
+        var active = b.getAttribute('data-view') === view;
+        b.classList.toggle('selected', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      try { localStorage.setItem('modulab-cat-view', view); } catch (err) {}
+    }
+    viewButtons.forEach(function (b) {
+      b.addEventListener('click', function () {
+        setView(b.getAttribute('data-view'));
+      });
+    });
+    try {
+      if (localStorage.getItem('modulab-cat-view') === 'list') setView('list');
+    } catch (err) {}
+
+    syncFilterCount();
+  })();
+</script>
+{% endblock %}

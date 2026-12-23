@@ -1,0 +1,374 @@
+/* =========================================
+   Product Detail Page Styles
+   ========================================= */
+
+:root {
+    --color-primary: #2563EB;
+    /* Blue */
+    --color-primary-dark: #1D4ED8;
+    --color-success: #10B981;
+    /* Green */
+    --color-text-dark: #111827;
+    --color-text-gray: #6B7280;
+    --color-bg-light: #F3F4F6;
+    --color-bg-image: #EFF6FF;
+    /* Very light blue for image bg */
+    --font-main: 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, sans-serif;
+    --radius-lg: 16px;
+    --radius-md: 8px;
+}
+
+.detail-container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    /* Image slightly larger */
+    gap: 60px;
+    align-items: start;
+    font-family: var(--font-main);
+}
+
+/* --- Left Column: Image Gallery --- */
+.product-gallery {
+    position: sticky;
+    top: 100px;
+    /* Sticky scroll effect on desktop */
+}
+
+.image-wrapper {
+    background-color: var(--color-bg-image);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 500px;
+    /* Placeholder height */
+    overflow: hidden;
+}
+
+.image-wrapper img {
+    max-width: 100%;
+    max-height: 450px;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.05));
+}
+
+.image-wrapper:hover img {
+    transform: scale(1.05);
+}
+
+/* Badges - Removed Best Seller */
+.btn-wishlist {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1px solid #E5E7EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    transition: all 0.2s;
+    color: #9CA3AF;
+}
+
+.btn-wishlist:hover {
+    color: #EF4444;
+    /* Red heart on hover */
+    border-color: #EF4444;
+    transform: scale(1.1);
+}
+
+.btn-wishlist i {
+    font-size: 1.2rem;
+}
+
+/* --- Right Column: Details --- */
+.product-details {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Removed Ratings Section */
+
+/* Title */
+.product-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    margin-bottom: 16px;
+    line-height: 1.1;
+}
+
+/* Price */
+.price-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.current-price {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-primary);
+}
+
+.old-price {
+    font-size: 1.2rem;
+    text-decoration: line-through;
+    color: #9CA3AF;
+}
+
+.discount-badge {
+    background-color: #D1FAE5;
+    /* Light green */
+    color: #059669;
+    /* Dark green */
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+/* Description */
+.product-description {
+    color: var(--color-text-gray);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+/* Features Grid */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 40px;
+}
+
+.feature-card {
+    background: #F9FAFB;
+    /* Very light gray */
+    border: 1px solid #F3F4F6;
+    border-radius: var(--radius-md);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+}
+
+.feature-card i {
+    font-size: 1.5rem;
+    color: var(--color-primary);
+}
+
+.feature-card:nth-child(2) i {
+    color: var(--color-success);
+}
+
+.feature-card:nth-child(3) i {
+    color: #8B5CF6;
+    /* Purple */
+}
+
+.feature-card:nth-child(3) {
+    background: #F5F3FF;
+}
+
+/* Tiny tint for premium */
+
+.feature-card span {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-dark);
+}
+
+/* Quantity */
+.quantity-section {
+    margin-bottom: 20px;
+}
+
+.quantity-section label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--color-text-dark);
+    font-size: 0.95rem;
+}
+
+.quantity-control {
+    display: inline-flex;
+    align-items: center;
+    background: #F3F4F6;
+    border-radius: var(--radius-md);
+    padding: 5px;
+}
+
+.quantity-control button {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: var(--color-text-dark);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: bg 0.2s;
+}
+
+.quantity-control button:hover {
+    background: #E5E7EB;
+}
+
+.quantity-control input {
+    width: 50px;
+    text-align: center;
+    border: none;
+    background: transparent;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: var(--color-text-dark);
+}
+
+/* Remove arrows from number input */
+.quantity-control input::-webkit-outer-spin-button,
+.quantity-control input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Total Box */
+.total-box {
+    background: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    border-radius: var(--radius-md);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    font-weight: 600;
+    color: var(--color-text-dark);
+}
+
+.total-price {
+    font-size: 1.5rem;
+    color: var(--color-primary);
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.btn-add-cart {
+    width: 100%;
+    padding: 16px;
+    background-color: var(--color-primary);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background-color 0.2s;
+}
+
+.btn-add-cart:hover {
+    background-color: var(--color-primary-dark);
+}
+
+.btn-whatsapp {
+    width: 100%;
+    padding: 16px;
+    background-color: #25D366;
+    color: #fff;
+    border-radius: var(--radius-md);
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background-color 0.2s;
+}
+
+.btn-whatsapp:hover {
+    background-color: #1FAF53;
+    color: #fff;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+    .detail-container {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .product-gallery {
+        position: static;
+    }
+
+    .image-wrapper {
+        min-height: 400px;
+    }
+}
+
+@media (max-width: 480px) {
+    .detail-container {
+        margin: 20px auto;
+        gap: 30px;
+    }
+
+    .product-title {
+        font-size: 1.8rem;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+        /* Stack features on mobile? Or scroll? Let's stack or wrap */
+        grid-template-columns: repeat(3, 1fr);
+        /* Keep 3 but smaller text */
+        gap: 8px;
+    }
+
+    .feature-card {
+        padding: 10px;
+    }
+
+    .feature-card i {
+        font-size: 1.2rem;
+    }
+
+    .image-wrapper {
+        padding: 20px;
+        min-height: 300px;
+    }
+
+    .image-wrapper img {
+        max-height: 250px;
+    }
+}

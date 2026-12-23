@@ -1,0 +1,215 @@
+{% extends 'admin_base.html' %}
+{% load humanize shop_extras %}
+
+{% block title %}Pedidos{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">Pedidos</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Pedidos</h1>
+        <p class="page-subtitle">Revisa, confirma pagos y gestiona los envíos. Los pedidos sin pagar se ordenan por urgencia.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'custom_admin_orders' %}" class="btn btn-soft">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+        </a>
+        <a href="{% url 'custom_admin_order_create' %}" class="btn btn-brand">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo pedido
+        </a>
+    </div>
+</header>
+
+<div class="filter-card">
+    <form method="get" action="{% url 'custom_admin_orders' %}" role="search" aria-label="Filtrar pedidos">
+        <div class="filter-row">
+            <label class="search-field" for="ordersSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="ordersSearch" name="q" value="{{ q }}"
+                       placeholder="Buscar por cliente, correo o #ORD…" autocomplete="off">
+                <button type="submit" class="search-submit" aria-label="Buscar pedidos">
+                    <i class="bi bi-arrow-return-left" aria-hidden="true"></i>
+                </button>
+            </label>
+
+            <div class="filters-more" id="ordersMoreFilters">
+                <select name="status" class="form-select filter-select" data-autosubmit aria-label="Filtrar por estado de pago">
+                    <option value="">Todos los estados</option>
+                    <option value="paid" {% if status == 'paid' %}selected{% endif %}>Pagados</option>
+                    <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pendientes de pago</option>
+                </select>
+                <select name="priority" class="form-select filter-select" data-autosubmit aria-label="Filtrar por urgencia">
+                    <option value="">Cualquier urgencia</option>
+                    <option value="alta" {% if priority == 'alta' %}selected{% endif %}>Urgencia alta (+48 h)</option>
+                    <option value="media" {% if priority == 'media' %}selected{% endif %}>Urgencia media (+24 h)</option>
+                    <option value="baja" {% if priority == 'baja' %}selected{% endif %}>Urgencia baja</option>
+                </select>
+                <button type="submit" class="btn btn-soft">
+                    <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar
+                </button>
+            </div>
+        </div>
+
+        {% if active_filter_count %}
+        <div class="active-filters">
+            <span class="active-filters-label"><i class="bi bi-funnel-fill" aria-hidden="true"></i> Filtros activos:</span>
+            {% if q %}
+            <a class="filter-chip" href="?{% query_remove 'q' %}" title="Quitar búsqueda">
+                “{{ q }}” <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro de búsqueda</span>
+            </a>
+            {% endif %}
+            {% if status == 'paid' %}
+            <a class="filter-chip" href="?{% query_remove 'status' %}" title="Quitar filtro de estado">
+                Pagados <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro Pagados</span>
+            </a>
+            {% elif status == 'pending' %}
+            <a class="filter-chip" href="?{% query_remove 'status' %}" title="Quitar filtro de estado">
+                Pendientes <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro Pendientes</span>
+            </a>
+            {% endif %}
+            {% if priority == 'alta' %}
+            <a class="filter-chip" href="?{% query_remove 'priority' %}" title="Quitar filtro de urgencia">
+                Urgencia alta <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro Urgencia alta</span>
+            </a>
+            {% elif priority == 'media' %}
+            <a class="filter-chip" href="?{% query_remove 'priority' %}" title="Quitar filtro de urgencia">
+                Urgencia media <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro Urgencia media</span>
+            </a>
+            {% elif priority == 'baja' %}
+            <a class="filter-chip" href="?{% query_remove 'priority' %}" title="Quitar filtro de urgencia">
+                Urgencia baja <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro Urgencia baja</span>
+            </a>
+            {% endif %}
+            <a class="filter-clear" href="{% url 'custom_admin_orders' %}">
+                <i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar todo
+            </a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<section class="table-card" aria-label="Listado de pedidos">
+    <div class="table-wrap">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th scope="col">Pedido</th>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Envío</th>
+                    <th scope="col">Pago</th>
+                    <th scope="col">Urgencia</th>
+                    <th scope="col" class="text-end">Total</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td data-label="Pedido">
+                        <div class="cell-stack">
+                            <a href="{% url 'custom_admin_order_detail' order.id %}" class="code-pill" title="Ver detalle del pedido">#ORD-{{ order.id }}</a>
+                            <span class="cell-sub">{{ order.created|date:"d M Y · H:i" }}</span>
+                        </div>
+                    </td>
+                    <td data-label="Cliente">
+                        <div class="cell-info">
+                            <span class="cell-title">{{ order.first_name }} {{ order.last_name }}</span>
+                            <span class="cell-sub clamp">{{ order.email }}</span>
+                        </div>
+                    </td>
+                    <td data-label="Envío">
+                        <div class="cell-info">
+                            <span class="cell-title" style="font-weight:500;">{{ order.city|default:"—" }}</span>
+                            <span class="cell-sub clamp" title="{{ order.address }}">{{ order.address|default:"Sin dirección" }}</span>
+                        </div>
+                    </td>
+                    <td data-label="Pago">
+                        {% if order.paid %}
+                        <span class="status-badge is-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Pagado</span>
+                        {% else %}
+                        <span class="status-badge is-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pendiente</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Urgencia">
+                        {% if order.paid %}
+                        <span class="status-badge is-neutral"><i class="bi bi-dash" aria-hidden="true"></i> Al día</span>
+                        {% elif order.urgency.color == 'danger' %}
+                        <span class="status-badge is-danger"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> {{ order.urgency.label }}</span>
+                        {% elif order.urgency.color == 'warning' %}
+                        <span class="status-badge is-warning"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> {{ order.urgency.label }}</span>
+                        {% else %}
+                        <span class="status-badge is-success"><i class="bi bi-check-circle" aria-hidden="true"></i> {{ order.urgency.label }}</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Total" class="text-end">
+                        <div class="cell-stack" style="align-items:flex-end;">
+                            <strong class="cell-title">${{ order.get_total_cost|floatformat:0|intcomma }}</strong>
+                            {% if order.discount %}
+                            <span class="cell-sub">Descuento {{ order.discount }}%</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td data-label="" class="text-end cell-empty">
+                        <div class="cell-actions">
+                            <a href="{% url 'custom_admin_order_detail' order.id %}" class="btn-icon" title="Ver detalle" aria-label="Ver detalle del pedido #ORD-{{ order.id }}">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </a>
+                            <a href="{% url 'custom_admin_order_edit' order.id %}" class="btn-icon" title="Editar pedido" aria-label="Editar pedido #ORD-{{ order.id }}">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </a>
+                            <a href="{% url 'custom_admin_order_delete' order.id %}" class="btn-icon is-delete" title="Eliminar pedido" aria-label="Eliminar pedido #ORD-{{ order.id }}">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="row-empty">
+                    <td colspan="7" class="cell-empty">
+                        {% if active_filter_count %}
+                        <div class="empty-state">
+                            <span class="empty-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                            <h2 class="empty-title">Ningún pedido coincide con los filtros</h2>
+                            <p class="empty-text">Prueba con otras palabras o quita algunos filtros para ampliar los resultados.</p>
+                            <div class="empty-actions">
+                                <a href="{% url 'custom_admin_orders' %}" class="btn btn-soft">
+                                    <i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar filtros
+                                </a>
+                                <a href="{% url 'custom_admin_order_create' %}" class="btn btn-brand">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo pedido
+                                </a>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="empty-state is-teal">
+                            <span class="empty-icon" aria-hidden="true"><i class="bi bi-bag"></i></span>
+                            <h2 class="empty-title">Todavía no hay pedidos</h2>
+                            <p class="empty-text">Los pedidos de la tienda aparecerán aquí. También puedes crear uno manualmente para ventas telefónicas o presenciales.</p>
+                            <div class="empty-actions">
+                                <a href="{% url 'custom_admin_order_create' %}" class="btn btn-brand">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Crear primer pedido
+                                </a>
+                                <a href="/" class="btn btn-soft" target="_blank" rel="noopener">
+                                    <i class="bi bi-shop" aria-hidden="true"></i> Ver tienda
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if orders.paginator.count %}
+        {% include 'admin/_pagination.html' with page_obj=orders label='pedidos' %}
+    {% endif %}
+</section>
+{% endblock %}

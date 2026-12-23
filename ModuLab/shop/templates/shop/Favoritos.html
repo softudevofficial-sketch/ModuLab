@@ -1,0 +1,486 @@
+{% extends 'shop/base.html' %}
+{% load static humanize %}
+
+{% block title %}Favoritos | MyShop{% endblock %}
+
+{% block content %}
+<style>
+    /* Favorites Page Specific Styles */
+    .favorites-header {
+        text-align: center;
+        margin-bottom: 50px;
+        padding-top: 20px;
+    }
+
+    .heart-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        background-color: #ffe5e7;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        color: #ff3b5c;
+        font-size: 2.5rem;
+        animation: pulseHeart 2s infinite;
+    }
+
+    @keyframes pulseHeart {
+        0% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(255, 59, 92, 0.4);
+        }
+
+        70% {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 10px rgba(255, 59, 92, 0);
+        }
+
+        100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(255, 59, 92, 0);
+        }
+    }
+
+    .favorites-title {
+        font-weight: 800;
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        color: #1a1a1a;
+    }
+
+    .favorites-subtitle {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    /* Filters Section */
+    .filters-section {
+        margin-bottom: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 25px;
+    }
+
+    .filter-label {
+        font-weight: 600;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.1rem;
+    }
+
+    .category-pills {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+        max-width: 900px;
+    }
+
+    .cat-pill {
+        border: none;
+        background: #ffffff;
+        padding: 10px 24px;
+        border-radius: 50px;
+        font-weight: 600;
+        color: #555;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 15px;
+    }
+
+    .cat-pill:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        color: #000;
+        background: #f8f8f8;
+    }
+
+    .cat-pill.active {
+        background: #ff3b5c;
+        color: white;
+        box-shadow: 0 6px 16px rgba(255, 59, 92, 0.3);
+    }
+
+    /* Search Bar */
+    .favorites-search {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .favorites-search input {
+        width: 100%;
+        padding: 12px 20px 12px 45px;
+        border-radius: 50px;
+        border: 1px solid #eee;
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        font-size: 15px;
+        outline: none;
+        transition: all 0.3s;
+    }
+
+    .favorites-search input:focus {
+        border-color: #ff3b5c;
+        box-shadow: 0 4px 12px rgba(255, 59, 92, 0.1);
+    }
+
+    .favorites-search i {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #aaa;
+    }
+
+    /* Animation container */
+    .product-grid {
+        min-height: 300px;
+    }
+
+    .product-card {
+        transition: all 0.4s ease;
+    }
+
+    .product-card.hidden {
+        display: none;
+    }
+
+    /* Dark mode adaptations */
+    .dark-mode .favorites-title {
+        color: #fff;
+    }
+
+    .dark-mode .favorites-subtitle {
+        color: #aaa;
+    }
+
+    .dark-mode .cat-pill {
+        background: #2a2a2a;
+        color: #ddd;
+    }
+
+    .dark-mode .cat-pill.active {
+        background: #ff3b5c;
+        color: #fff;
+    }
+
+    .dark-mode .favorites-search input {
+        background: #2a2a2a;
+        border-color: #333;
+        color: #fff;
+    }
+
+    .dark-mode .filter-label {
+        color: #ddd;
+    }
+
+    /* Empty State Styles */
+    .empty-state-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 20px;
+        text-align: center;
+        grid-column: 1 / -1;
+        width: 100%;
+        animation: fadeIn 0.5s ease;
+    }
+
+    .empty-icon {
+        font-size: 6rem;
+        color: #e0e0e0;
+        /* Light grey as in image */
+        margin-bottom: 20px;
+    }
+
+    .empty-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #1f2937;
+        /* Dark slate */
+        margin-bottom: 10px;
+    }
+
+    .empty-subtitle {
+        color: #6b7280;
+        /* Grey text */
+        font-size: 1.1rem;
+        margin-bottom: 30px;
+    }
+
+    .btn-catalog {
+        display: inline-block;
+        background: #F8B400;
+        /* Use a nice accent like yellow/orange or primary green */
+        color: #000;
+        padding: 12px 32px;
+        border-radius: 50px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(248, 180, 0, 0.3);
+    }
+
+    .btn-catalog:hover {
+        background: #ffa000;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(248, 180, 0, 0.4);
+        color: #000;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Dark mode adaptations for empty state */
+    .dark-mode .empty-title {
+        color: #fff;
+    }
+
+    .dark-mode .empty-subtitle {
+        color: #9ca3af;
+    }
+
+    .dark-mode .empty-icon {
+        color: #374151;
+    }
+
+    .dark-mode .btn-catalog {
+        color: #000;
+    }
+</style>
+
+<div class="container" style="margin-top: 40px; margin-bottom: 60px;">
+
+    <!-- Header -->
+    <div class="favorites-header">
+        <div class="heart-icon-wrapper">
+            <i class="bi bi-heart-fill"></i>
+        </div>
+        <h1 class="favorites-title">Mis Favoritos</h1>
+        <p class="favorites-subtitle" id="fav-counter-text">
+            Tienes <span id="fav-count">{{ wishlist|length }}</span> elementos guardados en tu colección de favoritos
+        </p>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="filters-section">
+
+        <div class="favorites-search">
+            <i class="bi bi-search"></i>
+            <input type="text" id="fav-search-input" placeholder="Buscar en favoritos...">
+        </div>
+
+        <div class="filter-label">
+            <i class="bi bi-funnel"></i> Filtrar por categoría
+        </div>
+        <div class="category-pills">
+            <button class="cat-pill active" data-filter="all">Todas</button>
+            {% for cat in wishlist_categories %}
+            <button class="cat-pill" data-filter="{{ cat.slug }}">{{ cat.name }}</button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Grid -->
+    <div class="product-grid" id="favorites-grid">
+        {% for product in wishlist %}
+        <div class="product-card" data-category="{{ product.category.slug }}" data-name="{{ product.name|lower }}">
+            <button class="wishlist-btn active" data-id="{{ product.id }}">
+                <i class="bi bi-heart-fill"></i>
+            </button>
+            <a href="{{ product.get_absolute_url }}">
+                <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}"
+                    alt="{{ product.name }}">
+            </a>
+
+            <div class="card-body">
+                <h2>{{ product.name }}</h2>
+                <p class="category">{{ product.category }}</p>
+                <p class="price">{{ product.price_cop }}</p>
+
+                <a href="{{ product.get_absolute_url }}" class="btn">Ver producto</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state-content">
+            <i class="bi bi-heart empty-icon"></i>
+            <h2 class="empty-title">No tienes favoritos aún</h2>
+            <p class="empty-subtitle">Empieza a agregar elementos a tu colección de favoritos</p>
+            <a href="{% url 'shop:catalogo' %}" class="btn-catalog">Ir al catálogo</a>
+        </div>
+        {% endfor %}
+
+        <!-- Hidden empty state for when filters find nothing -->
+        <div id="no-results-msg"
+            style="display:none; grid-column: 1 / -1; text-align: center; padding: 40px; width: 100%;">
+            <i class="bi bi-search" style="font-size: 2rem; color: #ccc; margin-bottom: 10px; display:block;"></i>
+            <p style="color: #666;">No se encontraron productos con estos filtros.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const grid = document.getElementById('favorites-grid');
+        const cards = grid.querySelectorAll('.product-card');
+        const searchInput = document.getElementById('fav-search-input');
+        const pills = document.querySelectorAll('.cat-pill');
+        const noResultsMsg = document.getElementById('no-results-msg');
+
+        let currentFilter = 'all';
+        let currentSearch = '';
+
+        function filterItems() {
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const cat = card.dataset.category;
+                const name = card.dataset.name;
+
+                const matchesCat = currentFilter === 'all' || cat === currentFilter;
+                const matchesSearch = name.includes(currentSearch);
+
+                if (matchesCat && matchesSearch) {
+                    card.classList.remove('hidden');
+                    // Add a tiny animation delay for organic feel could be nice, but keep it simple for now
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                }
+            });
+
+            // Show no results message if needed
+            if (visibleCount === 0 && cards.length > 0) {
+                if (noResultsMsg) noResultsMsg.style.display = 'block';
+            } else {
+                if (noResultsMsg) noResultsMsg.style.display = 'none';
+            }
+        }
+
+        // Search Listeners
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                currentSearch = e.target.value.toLowerCase().trim();
+                filterItems();
+            });
+        }
+
+        // Pill Listeners
+        pills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                // Active state
+                pills.forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+
+                // Filter
+                currentFilter = pill.dataset.filter;
+                filterItems();
+            });
+        });
+
+        // Wishlist Removal Logic
+        const wishlistBtns = document.querySelectorAll('.wishlist-btn');
+        wishlistBtns.forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                const productId = btn.dataset.id;
+                try {
+                    const response = await fetch(`/wishlist/toggle/${productId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'Content-Type': 'application/json'
+                        },
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.action === 'removed') {
+                            const card = btn.closest('.product-card');
+
+                            // Animate removal
+                            card.style.transform = 'scale(0.8)';
+                            card.style.opacity = '0';
+
+                            setTimeout(() => {
+                                card.remove();
+                                updateNavbarHeart(data.total_items);
+                                updatePageCounter(data.total_items);
+
+                                // Check if completely empty
+                                const remainingCards = grid.querySelectorAll('.product-card:not(.hidden)');
+                                // Actually we need to check if ANY cards remain in DOM, not just filtered ones
+                                const allRemainingCards = grid.querySelectorAll('.product-card');
+
+                                if (allRemainingCards.length === 0) {
+                                    grid.innerHTML = `
+                                        <div class="empty-state-content">
+                                            <i class="bi bi-heart empty-icon"></i>
+                                            <h2 class="empty-title">No tienes favoritos aún</h2>
+                                            <p class="empty-subtitle">Empieza a agregar elementos a tu colección de favoritos</p>
+                                            <a href="{% url 'shop:catalogo' %}" class="btn-catalog">Ir al catálogo</a>
+                                        </div>
+                                    `;
+                                } else {
+                                    filterItems();
+                                }
+                            }, 300);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            });
+        });
+    });
+
+    function updatePageCounter(count) {
+        const countSpan = document.getElementById('fav-count');
+        if (countSpan) countSpan.textContent = count;
+
+        // Update subtitle text grammar if needed (1 elemento vs elementos)
+        const textP = document.getElementById('fav-counter-text');
+        if (textP) {
+            textP.innerHTML = `Tienes <span id="fav-count">${count}</span> elemento${count !== 1 ? 's' : ''} guardados en tu colección de favoritos`;
+        }
+    }
+
+    function updateNavbarHeart(totalItems) {
+        const navHeartLink = document.querySelector('.favorites-option');
+        if (!navHeartLink) return;
+        const icon = navHeartLink.querySelector('i');
+
+        if (totalItems > 0) {
+            icon.className = 'bi bi-heart-fill';
+            icon.style.color = '#e74c3c';
+        } else {
+            icon.className = 'bi bi-heart';
+            icon.style.color = '';
+        }
+    }
+</script>
+{% endblock %}

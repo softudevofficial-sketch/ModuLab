@@ -1,0 +1,171 @@
+{% extends "shop/base.html" %}
+{% load static humanize %}
+
+{% block title %}
+¡Pedido Recibido! | MyShop
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 text-center">
+      <!-- Icono de Éxito Animado (Sutil) -->
+      <div class="mb-4">
+        <div class="success-icon-wrapper">
+          <i class="bi bi-check-circle-fill text-success display-1"></i>
+        </div>
+      </div>
+
+      <h1 class="display-5 fw-bold text-dark mb-3">¡Gracias por tu compra!</h1>
+      <p class="lead text-muted mb-5">Tu pedido ha sido registrado con éxito. Estamos a solo un paso de procesarlo.</p>
+
+      <!-- Card de Información del Pedido -->
+      <div class="card border-0 shadow-sm rounded-4 mb-5 p-4 bg-light overflow-hidden position-relative">
+        <div class="row align-items-center">
+          <div class="col-sm-6 text-sm-start mb-3 mb-sm-0">
+            <span class="text-uppercase smaller fw-bold text-muted ls-1 d-block mb-1">Número de Pedido</span>
+            <h2 class="fw-black text-dark mb-0">#ORD-{{ order.id }}</h2>
+          </div>
+          <div class="col-sm-6 text-sm-end">
+            <span class="text-uppercase smaller fw-bold text-muted ls-1 d-block mb-1">Total a Pagar</span>
+            <h2 class="fw-black text-success mb-0">${{ order.get_total_cost|floatformat:0|intcomma }} COP</h2>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-top border-dark border-opacity-10 text-sm-start">
+            <p class="mb-0 small text-muted"><i class="bi bi-person me-2"></i>{{ order.first_name }} {{ order.last_name }}</p>
+            <p class="mb-0 small text-muted"><i class="bi bi-geo-alt me-2"></i>{{ order.address }}, {{ order.city }}</p>
+        </div>
+      </div>
+
+      <!-- Pago en línea con Wompi -->
+      <div class="wompi-pay-card card border-0 shadow-sm rounded-4 mb-4 p-4 text-start">
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <div class="wompi-pay-icon">
+            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h5 class="fw-bold mb-1">Paga en línea, rápido y seguro</h5>
+            <p class="small text-muted mb-0">Tarjetas débito y crédito, PSE, Nequi y Bancolombia a través de <strong>Wompi</strong>.</p>
+          </div>
+        </div>
+        {% if order.paid %}
+        <div class="alert alert-success rounded-4 mb-0 small fw-semibold">
+          <i class="bi bi-check-circle-fill me-2"></i> Este pedido ya está pagado. ¡Gracias por tu compra!
+        </div>
+        {% else %}
+        <form action="{% url 'payment:process' %}" method="post" class="d-grid gap-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success btn-lg rounded-pill py-3 fw-bold shadow hover-lift">
+            <i class="bi bi-credit-card-2-front me-2"></i> Pagar ${{ order.get_total_cost|floatformat:0|intcomma }} con Wompi
+          </button>
+        </form>
+        <p class="small text-muted text-center mb-0 mt-3">
+          <i class="bi bi-lock me-1"></i> Serás redirigido al Checkout Web seguro de Wompi.
+        </p>
+        {% endif %}
+      </div>
+
+      <!-- Sección de Instrucciones de Pago Manual -->
+      <div class="payment-instructions-box p-4 rounded-4 border border-2 border-dashed border-primary bg-white mb-5">
+        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle-fill me-2"></i>¿Prefieres pagar por Nequi?</h5>
+        <p class="text-dark small mb-4">También puedes confirmar tu pedido realizando el pago por <strong>Nequi</strong> y enviándonos el comprobante por WhatsApp.</p>
+        
+        <div class="nequi-details bg-light p-3 rounded-3 mb-4 d-inline-block px-4">
+            <span class="d-block smaller text-muted text-uppercase fw-bold mb-1">Nequi Asociado</span>
+            <span class="h4 fw-bold text-dark">+57 314 572 6542</span>
+        </div>
+
+        <div class="d-grid gap-3">
+          <a href="https://wa.me/573145726542?text=Hola!%20Acabo%20de%20hacer%20el%20pedido%20%23ORD-{{ order.id }}%20por%20un%20valor%20de%20${{ order.get_total_cost|floatformat:0 }}%20y%20aquí%20adjunto%20mi%20comprobante%20de%20pago." 
+             target="_blank" class="btn btn-success btn-lg rounded-pill py-3 fw-bold shadow hover-lift">
+            <i class="bi bi-whatsapp me-2"></i> Enviar Comprobante por WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <a href="{% url 'shop:catalogo' %}" class="btn btn-link text-decoration-none text-muted fw-bold">
+          <i class="bi bi-arrow-left me-2"></i> Volver al Catálogo
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .fw-black { font-weight: 900; }
+  .ls-1 { letter-spacing: 1px; }
+  .smaller { font-size: 0.75rem; }
+  
+  .success-icon-wrapper {
+    animation: scaleUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes scaleUp {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .payment-instructions-box {
+    box-shadow: 0 10px 30px rgba(0, 123, 255, 0.05);
+  }
+
+  .wompi-pay-card {
+    background: linear-gradient(135deg, rgba(0, 209, 178, 0.12), rgba(255, 255, 255, 0.96) 55%);
+    border: 1px solid rgba(0, 209, 178, 0.28) !important;
+  }
+
+  .wompi-pay-icon {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #00d1b2;
+    color: #042e2a;
+    font-size: 1.25rem;
+    box-shadow: 0 10px 22px -10px rgba(0, 209, 178, 0.8);
+  }
+
+  .wompi-pay-card .btn-success {
+    background: #00d1b2;
+    border-color: #00d1b2;
+    color: #042e2a;
+  }
+
+  .wompi-pay-card .btn-success:hover,
+  .wompi-pay-card .btn-success:focus {
+    background: #00bfa3;
+    border-color: #00bfa3;
+    color: #042e2a;
+  }
+
+  .hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(40, 167, 69, 0.2) !important;
+  }
+
+  /* Dark Mode support */
+  body.dark-mode .text-dark { color: #f8f9fa !important; }
+  body.dark-mode .bg-light { background-color: #2a2a2a !important; }
+  body.dark-mode .card, body.dark-mode .payment-instructions-box { 
+    background-color: #1e1e1e !important; 
+    border-color: #333 !important;
+  }
+
+  body.dark-mode .wompi-pay-card {
+    background: linear-gradient(135deg, rgba(0, 209, 178, 0.16), #151d1c 60%) !important;
+    border-color: rgba(0, 209, 178, 0.32) !important;
+  }
+
+  body.dark-mode .wompi-pay-card .text-muted {
+    color: #9fb0ac !important;
+  }
+</style>
+{% endblock %}

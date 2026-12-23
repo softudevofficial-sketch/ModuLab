@@ -1,0 +1,184 @@
+{% extends "shop/base.html" %}
+{% load i18n %}
+
+{% block title %}Completar Registro | MyShop{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="auth-card-modern shadow-lg p-4 p-md-5">
+            <div class="text-center mb-5">
+                <h2 class="auth-title mb-2">Finalizar Registro</h2>
+                <p class="auth-subtitle">Estás ingresando con <strong>{{ provider_name }}</strong>.</p>
+                <p class="auth-subtitle small">Por favor, confirma tu información para completar la creación de tu
+                    cuenta.</p>
+            </div>
+
+            <form class="auth-form-modern" id="signup_form" method="post" action="{% url 'socialaccount_signup' %}">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger rounded-4 py-2 small mb-4">
+                    {% for error in form.non_field_errors %}
+                    {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                <div class="auth-field-group mb-3">
+                    <label for="{{ field.id_for_label }}" class="auth-label">
+                        {% if field.name == 'email' %}Correo Electrónico{% else %}{{ field.label }}{% endif %}
+                    </label>
+                    <div class="auth-input-wrapper">
+                        <span class="auth-input-icon">
+                            <i class="bi {% if 'email' in field.name %}bi-envelope{% else %}bi-person{% endif %}"></i>
+                        </span>
+                        {{ field }}
+                    </div>
+                    {% if field.errors %}
+                    {% for error in field.errors %}
+                    <div class="text-danger extra-small mt-1 ps-3">{{ error }}</div>
+                    {% endfor %}
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                {% if redirect_field_value %}
+                <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+                {% endif %}
+
+                <button class="auth-submit-btn w-100 mt-4" type="submit">
+                    Registrarse y Continuar <i class="bi bi-arrow-right ms-2"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Reuse the same styles from login/signup for consistency */
+    .auth-page-wrapper {
+        background-color: #fcfcfc;
+        transition: background-color 0.3s ease;
+    }
+
+    .auth-card-modern {
+        width: 100%;
+        max-width: 480px;
+        background-color: #ffffff;
+        border-radius: 30px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f0f0f0;
+    }
+
+    .auth-title {
+        color: #000000;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+
+    .auth-subtitle {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .auth-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #000;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+
+    .auth-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        background-color: #fff;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        border: 1px solid #e0e0e0;
+        overflow: hidden;
+    }
+
+    .auth-input-wrapper:focus-within {
+        border-color: #000;
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .auth-input-icon {
+        padding-left: 15px;
+        color: #999;
+    }
+
+    /* Make the auto-generated django form inputs fit our style */
+    .auth-input-wrapper input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        padding: 12px 15px;
+        font-weight: 400;
+        color: #000;
+        outline: none;
+    }
+
+    .auth-submit-btn {
+        background-color: #000000;
+        color: #ffffff;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .auth-submit-btn:hover {
+        background-color: #222;
+        transform: translateY(-1px);
+    }
+
+    /* Dark Mode */
+    .dark-mode .auth-page-wrapper {
+        background-color: #121212;
+    }
+
+    .dark-mode .auth-card-modern {
+        background-color: #1a1a1a;
+        border-color: #333;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .dark-mode .auth-title {
+        color: #fff;
+    }
+
+    .dark-mode .auth-subtitle {
+        color: #999;
+    }
+
+    .dark-mode .auth-label {
+        color: #fff;
+    }
+
+    .dark-mode .auth-input-wrapper {
+        background-color: #222;
+        border-color: #444;
+    }
+
+    .dark-mode .auth-input-wrapper input {
+        color: #fff;
+    }
+
+    .dark-mode .auth-submit-btn {
+        background-color: #ffffff;
+        color: #000000;
+    }
+
+    .dark-mode .auth-submit-btn:hover {
+        background-color: #eee;
+    }
+</style>
+{% endblock %}

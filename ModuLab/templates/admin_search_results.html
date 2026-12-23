@@ -1,0 +1,330 @@
+{% extends 'admin_base.html' %}
+{% load humanize %}
+
+{% block title %}Búsqueda{% if q %}: {{ q }}{% endif %}{% endblock %}
+
+{% block content %}
+<header class="page-header" style="justify-content:center; text-align:center;">
+    <div class="search-hero" style="margin-bottom:0;">
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini" style="justify-content:center;">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">Búsqueda</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Búsqueda global</h1>
+        <p class="page-subtitle" style="margin-left:auto; margin-right:auto;">
+            Encuentra pedidos, productos, usuarios, categorías y subcategorías desde un solo lugar.
+        </p>
+
+        <form class="search-hero-form" method="get" action="{% url 'custom_admin_search' %}" role="search" aria-label="Búsqueda global">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ q }}" placeholder="Ej: mesa antivibratoria, #ORD-12, cliente@correo.com…"
+                   autocomplete="off" aria-label="Término de búsqueda" autofocus>
+            <button type="submit" class="btn btn-brand">
+                <i class="bi bi-search" aria-hidden="true"></i> Buscar
+            </button>
+        </form>
+
+        {% if not q %}
+        <div class="search-suggestions" aria-label="Sugerencias de búsqueda">
+            <span class="search-suggestion" style="border-style:dashed; background:transparent;">Prueba con:</span>
+            <a class="search-suggestion" href="?q=mesa">mesa</a>
+            <a class="search-suggestion" href="?q=ORD-">#ORD-</a>
+            <a class="search-suggestion" href="?q=laboratorio">laboratorio</a>
+            <a class="search-suggestion" href="?q=admin">admin</a>
+        </div>
+        {% endif %}
+    </div>
+</header>
+
+{% if q %}
+    {% if has_results %}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2" style="margin-bottom:1rem;">
+        <p class="results-info" style="margin:0; font-size:0.86rem;">
+            Se encontr{{ total_found|pluralize:"ó,aron" }} <strong>{{ total_found }}</strong> resultado{{ total_found|pluralize }} para «<strong>{{ q }}</strong>».
+        </p>
+        <a class="link-quiet" href="{% url 'custom_admin_search' %}">
+            <i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar búsqueda
+        </a>
+    </div>
+
+    {% if orders %}
+    <section class="result-section" aria-labelledby="res-orders">
+        <div class="result-heading">
+            <h2 id="res-orders"><i class="bi bi-bag-check" aria-hidden="true"></i> Pedidos <span class="status-badge is-teal">{{ orders|length }}</span></h2>
+            <a class="link-quiet" href="{% url 'custom_admin_orders' %}?q={{ q|urlencode }}">Ver en pedidos <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="table-card">
+            <div class="table-wrap">
+                <table class="ui-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Pedido</th>
+                            <th scope="col">Cliente</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col" class="text-end">Total</th>
+                            <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td data-label="Pedido">
+                                <div class="cell-stack">
+                                    <span class="code-pill">#ORD-{{ order.id }}</span>
+                                    <span class="cell-sub">{{ order.created|date:"d M Y · H:i" }}</span>
+                                </div>
+                            </td>
+                            <td data-label="Cliente">
+                                <div class="cell-info">
+                                    <span class="cell-title">{{ order.first_name }} {{ order.last_name }}</span>
+                                    <span class="cell-sub clamp">{{ order.email }}</span>
+                                </div>
+                            </td>
+                            <td data-label="Estado">
+                                {% if order.paid %}
+                                <span class="status-badge is-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Pagado</span>
+                                {% else %}
+                                <span class="status-badge is-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Total" class="text-end"><strong class="cell-title">${{ order.get_total_cost|floatformat:0|intcomma }}</strong></td>
+                            <td data-label="" class="text-end cell-empty">
+                                <div class="cell-actions">
+                                    <a href="{% url 'custom_admin_order_detail' order.id %}" class="btn-icon" title="Ver detalle" aria-label="Ver detalle del pedido #ORD-{{ order.id }}">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a href="{% url 'custom_admin_order_edit' order.id %}" class="btn-icon" title="Editar pedido" aria-label="Editar pedido #ORD-{{ order.id }}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if products %}
+    <section class="result-section" aria-labelledby="res-products">
+        <div class="result-heading">
+            <h2 id="res-products"><i class="bi bi-box-seam" aria-hidden="true"></i> Productos <span class="status-badge is-teal">{{ products|length }}</span></h2>
+            <a class="link-quiet" href="{% url 'custom_admin_products' %}?q={{ q|urlencode }}">Ver en productos <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="table-card">
+            <div class="table-wrap">
+                <table class="ui-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Producto</th>
+                            <th scope="col">Categoría</th>
+                            <th scope="col" class="text-end">Precio</th>
+                            <th scope="col" class="text-center">Stock</th>
+                            <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                        <tr>
+                            <td data-label="Producto">
+                                <div class="cell-main">
+                                    {% if product.image %}
+                                    <img class="thumb-xs" src="{{ product.image.url }}" alt="" loading="lazy">
+                                    {% else %}
+                                    <span class="thumb-xs thumb-placeholder" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                                    {% endif %}
+                                    <div class="cell-info">
+                                        <span class="cell-title">{{ product.name }}</span>
+                                        <span class="cell-sub">{{ product.brand|default:product.slug }}{% if product.model %} · {{ product.model }}{% endif %}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-label="Categoría"><span class="status-badge is-teal">{{ product.category.name|default:"Sin categoría" }}</span></td>
+                            <td data-label="Precio" class="text-end"><strong class="cell-title">{{ product.price_cop }}</strong></td>
+                            <td data-label="Stock" class="text-center">
+                                {% if product.stock == 0 %}
+                                <span class="status-badge is-danger">Agotado</span>
+                                {% elif product.stock <= 3 %}
+                                <span class="status-badge is-warning">{{ product.stock }} ud{{ product.stock|pluralize:"s" }}</span>
+                                {% else %}
+                                <span class="status-badge">{{ product.stock }} ud{{ product.stock|pluralize:"s" }}</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="" class="text-end cell-empty">
+                                <div class="cell-actions">
+                                    <a href="{% url 'shop:product_detail' product.id product.slug %}" class="btn-icon" target="_blank" rel="noopener" title="Ver en la tienda" aria-label="Ver {{ product.name }} en la tienda">
+                                        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                                    </a>
+                                    <a href="{% url 'custom_admin_product_edit' product.id %}" class="btn-icon" title="Editar producto" aria-label="Editar {{ product.name }}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if users %}
+    <section class="result-section" aria-labelledby="res-users">
+        <div class="result-heading">
+            <h2 id="res-users"><i class="bi bi-people" aria-hidden="true"></i> Usuarios <span class="status-badge is-teal">{{ users|length }}</span></h2>
+            <a class="link-quiet" href="{% url 'custom_admin_users' %}?q={{ q|urlencode }}">Ver en usuarios <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="table-card">
+            <div class="table-wrap">
+                <table class="ui-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Usuario</th>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Rol</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td data-label="Usuario">
+                                <div class="cell-main">
+                                    <span class="avatar" aria-hidden="true">{{ u.username|first|upper }}</span>
+                                    <div class="cell-info">
+                                        <span class="cell-title">{{ u.username }}</span>
+                                        <span class="cell-sub clamp">{{ u.email|default:"Sin correo" }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-label="Nombre">{% if u.get_full_name %}{{ u.get_full_name }}{% else %}<span class="text-muted">Sin nombre</span>{% endif %}</td>
+                            <td data-label="Rol">
+                                {% if u.is_superuser %}
+                                <span class="status-badge is-violet"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Superadmin</span>
+                                {% elif u.is_staff %}
+                                <span class="status-badge is-info"><i class="bi bi-person-badge" aria-hidden="true"></i> Equipo</span>
+                                {% else %}
+                                <span class="status-badge is-neutral"><i class="bi bi-person" aria-hidden="true"></i> Cliente</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Estado">
+                                {% if u.is_active %}
+                                <span class="status-badge is-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Activo</span>
+                                {% else %}
+                                <span class="status-badge is-danger"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="" class="text-end cell-empty">
+                                <div class="cell-actions">
+                                    <a href="{% url 'custom_admin_user_edit' u.id %}" class="btn-icon" title="Editar usuario" aria-label="Editar usuario {{ u.username }}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if categories or subcategories %}
+    <section class="result-section" aria-labelledby="res-taxonomy">
+        <div class="result-heading">
+            <h2 id="res-taxonomy"><i class="bi bi-tags" aria-hidden="true"></i> Categorías y subcategorías</h2>
+            <a class="link-quiet" href="{% url 'custom_admin_products' %}?tab=categories">Gestionar catálogo <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="table-card">
+            <div class="table-wrap">
+                <table class="ui-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nombre</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Categoría padre</th>
+                            <th scope="col">Slug</th>
+                            <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                        <tr>
+                            <td data-label="Nombre"><span class="cell-title">{{ category.name }}</span></td>
+                            <td data-label="Tipo"><span class="status-badge is-teal"><i class="bi bi-tag" aria-hidden="true"></i> Categoría</span></td>
+                            <td data-label="Categoría padre"><span class="text-muted">—</span></td>
+                            <td data-label="Slug"><code class="code-pill">{{ category.slug }}</code></td>
+                            <td data-label="" class="text-end cell-empty">
+                                <div class="cell-actions">
+                                    <a href="{% url 'custom_admin_products' %}?tab=products&category={{ category.id }}" class="btn-icon" title="Ver productos" aria-label="Ver productos de {{ category.name }}">
+                                        <i class="bi bi-box-seam" aria-hidden="true"></i>
+                                    </a>
+                                    <a href="{% url 'custom_admin_category_edit' category.id %}" class="btn-icon" title="Editar categoría" aria-label="Editar categoría {{ category.name }}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% for sub in subcategories %}
+                        <tr>
+                            <td data-label="Nombre"><span class="cell-title">{{ sub.name }}</span></td>
+                            <td data-label="Tipo"><span class="status-badge is-info"><i class="bi bi-diagram-3" aria-hidden="true"></i> Subcategoría</span></td>
+                            <td data-label="Categoría padre"><span class="status-badge is-teal">{{ sub.category.name }}</span></td>
+                            <td data-label="Slug"><code class="code-pill">{{ sub.slug }}</code></td>
+                            <td data-label="" class="text-end cell-empty">
+                                <div class="cell-actions">
+                                    <a href="{% url 'custom_admin_subcategory_edit' sub.id %}" class="btn-icon" title="Editar subcategoría" aria-label="Editar subcategoría {{ sub.name }}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% else %}
+    <div class="panel-card">
+        <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+            <h2 class="empty-title">Sin resultados para «{{ q }}»</h2>
+            <p class="empty-text">No encontramos pedidos, productos, usuarios ni categorías que coincidan. Revisa la ortografía o prueba con un término más general.</p>
+            <div class="empty-actions">
+                <a href="{% url 'custom_admin_search' %}" class="btn btn-soft">
+                    <i class="bi bi-x-circle" aria-hidden="true"></i> Nueva búsqueda
+                </a>
+                <a href="{% url 'custom_admin_products' %}" class="btn btn-brand">
+                    <i class="bi bi-box-seam" aria-hidden="true"></i> Ir al catálogo
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% else %}
+<div class="panel-card">
+    <div class="empty-state is-teal">
+        <span class="empty-icon" aria-hidden="true"><i class="bi bi-command"></i></span>
+        <h2 class="empty-title">¿Qué estás buscando?</h2>
+        <p class="empty-text">Escribe arriba el nombre de un cliente, un correo, el número de pedido (#ORD-12), un producto o una categoría. También puedes pulsar <kbd class="search-kbd">/</kbd> en cualquier pantalla del panel para enfocar la búsqueda.</p>
+        <div class="empty-actions">
+            <a href="{% url 'custom_admin_orders' %}" class="btn btn-soft"><i class="bi bi-bag-check" aria-hidden="true"></i> Pedidos</a>
+            <a href="{% url 'custom_admin_products' %}" class="btn btn-soft"><i class="bi bi-box-seam" aria-hidden="true"></i> Productos</a>
+            <a href="{% url 'custom_admin_users' %}" class="btn btn-soft"><i class="bi bi-people" aria-hidden="true"></i> Usuarios</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

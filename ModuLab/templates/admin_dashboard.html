@@ -1,0 +1,304 @@
+{% extends 'admin_base.html' %}
+{% load humanize shop_extras %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <h1 class="page-title">Hola, {{ admin_display_name|default:request.user.username|capfirst }}</h1>
+        <p class="page-subtitle">Resumen en tiempo real de tu tienda: ingresos, pedidos, clientes e inventario.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'custom_admin_orders' %}" class="btn btn-soft">
+            <i class="bi bi-receipt" aria-hidden="true"></i> Ver pedidos
+        </a>
+        <a href="{% url 'custom_admin_order_create' %}" class="btn btn-brand">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo pedido
+        </a>
+    </div>
+</header>
+
+<section class="stats-grid" aria-label="Indicadores principales">
+    <article class="stat-card">
+        <span class="stat-icon" aria-hidden="true"><i class="bi bi-cash-coin"></i></span>
+        <div class="stat-info">
+            <span class="stat-label">Ingresos confirmados</span>
+            <strong class="stat-value">${{ total_income|floatformat:0|intcomma }}</strong>
+            <span class="stat-meta"><strong>{{ paid_orders_count }}</strong> pedido{{ paid_orders_count|pluralize }} pagado{{ paid_orders_count|pluralize }}</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon tone-blue" aria-hidden="true"><i class="bi bi-bag-check"></i></span>
+        <div class="stat-info">
+            <span class="stat-label">Pedidos totales</span>
+            <strong class="stat-value">{{ total_orders_count }}</strong>
+            <span class="stat-meta"><strong>{{ pending_orders_count }}</strong> pendiente{{ pending_orders_count|pluralize }} de pago</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon tone-amber" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
+        <div class="stat-info">
+            <span class="stat-label">Ticket promedio</span>
+            <strong class="stat-value">${{ average_order_value|floatformat:0|intcomma }}</strong>
+            <span class="stat-meta">por pedido pagado</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-icon tone-violet" aria-hidden="true"><i class="bi bi-people"></i></span>
+        <div class="stat-info">
+            <span class="stat-label">Clientes registrados</span>
+            <strong class="stat-value">{{ total_customers }}</strong>
+            <span class="stat-meta"><strong>{{ staff_count }}</strong> cuenta{{ staff_count|pluralize }} de equipo</span>
+        </div>
+    </article>
+</section>
+
+{% if pending_orders_count or inventory_alerts_count %}
+<div class="dash-grid" style="grid-template-columns: 1fr; margin-bottom: 1.1rem;">
+    <div class="stack-col">
+        <div class="panel-card">
+            <div class="panel-body" style="display:flex; flex-wrap:wrap; align-items:center; gap:0.9rem;">
+                <span class="stat-icon tone-amber" aria-hidden="true" style="width:40px;height:40px;border-radius:12px;font-size:1rem;">
+                    <i class="bi bi-lightning-charge"></i>
+                </span>
+                <div style="flex:1 1 240px; min-width:0;">
+                    <strong class="cell-title">Centro de atención</strong>
+                    <span class="cell-sub">
+                        {% if pending_orders_count %}Tienes {{ pending_orders_count }} pedido{{ pending_orders_count|pluralize }} esperando confirmación de pago.{% endif %}
+                        {% if inventory_alerts_count %} {{ inventory_alerts_count }} producto{{ inventory_alerts_count|pluralize }} necesita{{ inventory_alerts_count|pluralize:"n," }} reposición de stock.{% endif %}
+                    </span>
+                </div>
+                <div class="page-actions">
+                    {% if pending_orders_count %}
+                    <a href="{% url 'custom_admin_orders' %}?status=pending" class="btn btn-soft btn-sm">
+                        <i class="bi bi-hourglass-split" aria-hidden="true"></i> Pedidos pendientes
+                    </a>
+                    {% endif %}
+                    {% if inventory_alerts_count %}
+                    <a href="{% url 'custom_admin_products' %}" class="btn btn-soft btn-sm">
+                        <i class="bi bi-box-seam" aria-hidden="true"></i> Revisar inventario
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="dash-grid">
+    <div class="stack-col">
+        <section class="table-card" aria-labelledby="dash-orders-title">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="dash-orders-title">
+                        <i class="bi bi-clock-history" aria-hidden="true"></i> Pedidos recientes
+                    </h2>
+                    <p class="panel-desc">Los últimos movimientos de la tienda.</p>
+                </div>
+                <a href="{% url 'custom_admin_orders' %}" class="link-quiet">
+                    Ver todos <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="table-wrap">
+                <table class="ui-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Pedido</th>
+                            <th scope="col">Cliente</th>
+                            <th scope="col">Estado</th>
+                            <th scope="col" class="text-end">Total</th>
+                            <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td data-label="Pedido">
+                                <div class="cell-stack">
+                                    <span class="code-pill">#ORD-{{ order.id }}</span>
+                                    <span class="cell-sub">{{ order.created|date:"d M Y · H:i" }}</span>
+                                </div>
+                            </td>
+                            <td data-label="Cliente">
+                                <div class="cell-info">
+                                    <span class="cell-title">{{ order.first_name }} {{ order.last_name }}</span>
+                                    <span class="cell-sub clamp">{{ order.email }}</span>
+                                </div>
+                            </td>
+                            <td data-label="Estado">
+                                {% if order.paid %}
+                                <span class="status-badge is-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Pagado</span>
+                                {% else %}
+                                <span class="status-badge is-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pendiente</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Total" class="text-end">
+                                <strong class="cell-title">${{ order.get_total_cost|floatformat:0|intcomma }}</strong>
+                            </td>
+                            <td data-label="" class="text-end cell-empty">
+                                <div class="cell-actions">
+                                    <a href="{% url 'custom_admin_order_detail' order.id %}" class="btn-icon" title="Ver detalle" aria-label="Ver detalle del pedido #ORD-{{ order.id }}">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </a>
+                                    <a href="{% url 'custom_admin_order_edit' order.id %}" class="btn-icon" title="Editar pedido" aria-label="Editar pedido #ORD-{{ order.id }}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr class="row-empty">
+                            <td colspan="5" class="cell-empty">
+                                <div class="empty-state is-teal">
+                                    <span class="empty-icon" aria-hidden="true"><i class="bi bi-bag"></i></span>
+                                    <h3 class="empty-title">Aún no hay pedidos</h3>
+                                    <p class="empty-text">Cuando un cliente compre, su pedido aparecerá aquí. También puedes registrarlo manualmente.</p>
+                                    <div class="empty-actions">
+                                        <a href="{% url 'custom_admin_order_create' %}" class="btn btn-brand">
+                                            <i class="bi bi-plus-lg" aria-hidden="true"></i> Registrar primer pedido
+                                        </a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="table-card" aria-labelledby="dash-top-title">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="dash-top-title">
+                        <i class="bi bi-fire" aria-hidden="true"></i> Productos más pedidos
+                    </h2>
+                    <p class="panel-desc">Ranking según unidades vendidas.</p>
+                </div>
+                <a href="{% url 'custom_admin_products' %}" class="link-quiet">
+                    Catálogo <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="rank-list">
+                {% for product in top_requested %}
+                <div class="rank-item">
+                    <span class="rank-num">{{ forloop.counter }}</span>
+                    {% if product.image %}
+                    <img class="rank-thumb" src="{{ product.image.url }}" alt="" loading="lazy">
+                    {% else %}
+                    <span class="thumb-placeholder" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                    {% endif %}
+                    <div class="rank-info">
+                        <span class="rank-name">{{ product.name }}</span>
+                        <span class="rank-sub">
+                            {{ product.category.name|default:"Sin categoría" }} · {{ product.price_cop }}
+                        </span>
+                    </div>
+                    <span class="rank-value">
+                        <i class="bi bi-bag-check" aria-hidden="true"></i> {{ product.total_ordered }} ud{{ product.total_ordered|pluralize:"s" }}
+                    </span>
+                    <a href="{% url 'custom_admin_product_edit' product.id %}" class="btn-icon" title="Editar producto" aria-label="Editar {{ product.name }}">
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true"><i class="bi bi-bar-chart"></i></span>
+                    <h3 class="empty-title">Sin ventas todavía</h3>
+                    <p class="empty-text">El ranking se llenará a medida que se registren pedidos con productos.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <div class="stack-col">
+        <section class="panel-card" aria-labelledby="dash-inventory-title">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title" id="dash-inventory-title">
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Inventario por reponer
+                    </h2>
+                    <p class="panel-desc">
+                        {{ products_count }} producto{{ products_count|pluralize }} en catálogo.
+                        {% if low_stock_count %}{{ low_stock_count }} con stock bajo.{% endif %}
+                        {% if out_of_stock_count %}{{ out_of_stock_count }} agotado{{ out_of_stock_count|pluralize }}.{% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="alert-list">
+                {% for product in inventory_alerts %}
+                <div class="alert-item">
+                    {% if product.image %}
+                    <img class="thumb-xs" src="{{ product.image.url }}" alt="" loading="lazy">
+                    {% else %}
+                    <span class="thumb-xs thumb-placeholder" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                    {% endif %}
+                    <div class="rank-info">
+                        <span class="rank-name">{{ product.name }}</span>
+                        <span class="rank-sub">{{ product.category.name|default:"Sin categoría" }}</span>
+                    </div>
+                    {% if product.stock == 0 %}
+                    <span class="status-badge is-danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Agotado</span>
+                    {% else %}
+                    <span class="status-badge is-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ product.stock }} ud{{ product.stock|pluralize:"s" }}</span>
+                    {% endif %}
+                    <a href="{% url 'custom_admin_product_edit' product.id %}" class="btn-icon" title="Editar producto" aria-label="Editar {{ product.name }}">
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </a>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true" style="background:var(--success-bg);color:var(--success);"><i class="bi bi-shield-check"></i></span>
+                    <h3 class="empty-title">Inventario saludable</h3>
+                    <p class="empty-text">Ningún producto tiene stock bajo (≤ 3 unidades) por el momento.</p>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="panel-foot" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+                <span class="results-info">
+                    {% if inventory_alerts_count %}Mostrando hasta 5 alertas de {{ inventory_alerts_count }}.{% else %}Todo en orden.{% endif %}
+                </span>
+                <a href="{% url 'custom_admin_products' %}" class="link-quiet">
+                    Gestionar inventario <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </section>
+
+        <section class="panel-card" aria-labelledby="dash-quick-title">
+            <div class="panel-head">
+                <h2 class="panel-title" id="dash-quick-title">
+                    <i class="bi bi-lightning-charge" aria-hidden="true"></i> Accesos rápidos
+                </h2>
+            </div>
+            <div class="panel-body">
+                <div class="quick-links">
+                    <a class="quick-link" href="{% url 'custom_admin_product_create' %}">
+                        <i class="bi bi-plus-square" aria-hidden="true"></i> Nuevo producto
+                    </a>
+                    <a class="quick-link" href="{% url 'custom_admin_category_create' %}">
+                        <i class="bi bi-tag" aria-hidden="true"></i> Nueva categoría
+                    </a>
+                    <a class="quick-link" href="{% url 'custom_admin_subcategory_create' %}">
+                        <i class="bi bi-diagram-3" aria-hidden="true"></i> Nueva subcategoría
+                    </a>
+                    <a class="quick-link" href="{% url 'custom_admin_banners' %}">
+                        <i class="bi bi-images" aria-hidden="true"></i> Banners de inicio
+                    </a>
+                    <a class="quick-link" href="{% url 'custom_admin_user_create' %}">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i> Nuevo usuario
+                    </a>
+                    <a class="quick-link" href="{% url 'custom_admin_settings' %}">
+                        <i class="bi bi-sliders" aria-hidden="true"></i> Ajustes
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

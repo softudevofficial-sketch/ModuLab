@@ -1,0 +1,408 @@
+{% extends 'admin_base.html' %}
+{% load humanize shop_extras %}
+
+{% block title %}Catálogo{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">Catálogo</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">
+            {% if active_tab == 'categories' %}Categorías
+            {% elif active_tab == 'subcategories' %}Subcategorías
+            {% else %}Productos{% endif %}
+        </h1>
+        <p class="page-subtitle">
+            {% if active_tab == 'categories' %}
+                Organiza el catálogo en categorías principales. Cada categoría agrupa productos y subcategorías.
+            {% elif active_tab == 'subcategories' %}
+                Las subcategorías dependen de una categoría padre y ayudan a afinar la navegación de la tienda.
+            {% else %}
+                Gestiona precios, stock, visibilidad y organización de todo lo que vendes en ModuLab.
+            {% endif %}
+        </p>
+    </div>
+    <div class="page-actions">
+        {% if active_tab == 'categories' %}
+        <a href="{% url 'custom_admin_category_create' %}" class="btn btn-brand">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva categoría
+        </a>
+        {% elif active_tab == 'subcategories' %}
+        <a href="{% url 'custom_admin_subcategory_create' %}" class="btn btn-brand">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva subcategoría
+        </a>
+        {% else %}
+        <a href="{% url 'custom_admin_products' %}" class="btn btn-soft">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+        </a>
+        <a href="{% url 'custom_admin_product_create' %}" class="btn btn-brand">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto
+        </a>
+        {% endif %}
+    </div>
+</header>
+
+<nav class="ui-tabs" aria-label="Secciones del catálogo">
+    <a href="{% url 'custom_admin_products' %}?tab=products"
+       class="ui-tab {% if active_tab == 'products' %}active{% endif %}"
+       {% if active_tab == 'products' %}aria-current="page"{% endif %}>
+        <i class="bi bi-box-seam" aria-hidden="true"></i> Productos
+        <span class="tab-count">{{ products_total }}</span>
+    </a>
+    <a href="{% url 'custom_admin_products' %}?tab=categories"
+       class="ui-tab {% if active_tab == 'categories' %}active{% endif %}"
+       {% if active_tab == 'categories' %}aria-current="page"{% endif %}>
+        <i class="bi bi-tags" aria-hidden="true"></i> Categorías
+        <span class="tab-count">{{ categories_total }}</span>
+    </a>
+    <a href="{% url 'custom_admin_products' %}?tab=subcategories"
+       class="ui-tab {% if active_tab == 'subcategories' %}active{% endif %}"
+       {% if active_tab == 'subcategories' %}aria-current="page"{% endif %}>
+        <i class="bi bi-diagram-3" aria-hidden="true"></i> Subcategorías
+        <span class="tab-count">{{ subcategories_total }}</span>
+    </a>
+</nav>
+
+{% if active_tab == 'categories' %}
+<section class="table-card" aria-label="Listado de categorías">
+    <div class="table-wrap">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th scope="col">Categoría</th>
+                    <th scope="col">Slug</th>
+                    <th scope="col" class="text-center">Productos</th>
+                    <th scope="col" class="text-center">Subcategorías</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td data-label="Categoría">
+                        <div class="cell-main">
+                            <span class="stat-icon" aria-hidden="true" style="width:38px;height:38px;border-radius:11px;font-size:0.95rem;">
+                                <i class="bi bi-tag"></i>
+                            </span>
+                            <div class="cell-info">
+                                <span class="cell-title">{{ category.name }}</span>
+                                <span class="cell-sub">Orden de visualización en tienda</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Slug"><code class="code-pill">{{ category.slug }}</code></td>
+                    <td data-label="Productos" class="text-center">
+                        {% if category.products_count %}
+                        <a class="status-badge is-teal" href="{% url 'custom_admin_products' %}?category={{ category.id }}" title="Ver productos de {{ category.name }}">
+                            <i class="bi bi-box-seam" aria-hidden="true"></i> {{ category.products_count }}
+                        </a>
+                        {% else %}
+                        <span class="status-badge is-neutral">0</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Subcategorías" class="text-center">
+                        {% if category.subcategories_count %}
+                        <a class="status-badge is-info" href="{% url 'custom_admin_products' %}?tab=subcategories" title="Ver subcategorías">
+                            <i class="bi bi-diagram-3" aria-hidden="true"></i> {{ category.subcategories_count }}
+                        </a>
+                        {% else %}
+                        <span class="status-badge is-neutral">0</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="" class="text-end cell-empty">
+                        <div class="cell-actions">
+                            <a href="{% url 'custom_admin_category_edit' category.id %}" class="btn-icon" title="Editar categoría" aria-label="Editar categoría {{ category.name }}">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </a>
+                            <a href="{% url 'custom_admin_category_delete' category.id %}" class="btn-icon is-delete" title="Eliminar categoría" aria-label="Eliminar categoría {{ category.name }}">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="row-empty">
+                    <td colspan="5" class="cell-empty">
+                        <div class="empty-state is-teal">
+                            <span class="empty-icon" aria-hidden="true"><i class="bi bi-tags"></i></span>
+                            <h2 class="empty-title">Aún no hay categorías</h2>
+                            <p class="empty-text">Crea la primera categoría para empezar a organizar tu catálogo (por ejemplo, Laboratorio o Metrología).</p>
+                            <div class="empty-actions">
+                                <a href="{% url 'custom_admin_category_create' %}" class="btn btn-brand">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Crear categoría
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% elif active_tab == 'subcategories' %}
+<section class="table-card" aria-label="Listado de subcategorías">
+    <div class="table-wrap">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th scope="col">Subcategoría</th>
+                    <th scope="col">Categoría padre</th>
+                    <th scope="col">Slug</th>
+                    <th scope="col" class="text-center">Productos</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subcategories %}
+                <tr>
+                    <td data-label="Subcategoría">
+                        <div class="cell-main">
+                            <span class="stat-icon tone-blue" aria-hidden="true" style="width:38px;height:38px;border-radius:11px;font-size:0.95rem;">
+                                <i class="bi bi-diagram-3"></i>
+                            </span>
+                            <div class="cell-info">
+                                <span class="cell-title">{{ sub.name }}</span>
+                                <span class="cell-sub">Subcategoría</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Categoría padre">
+                        <span class="status-badge is-teal"><i class="bi bi-tag" aria-hidden="true"></i> {{ sub.category.name }}</span>
+                    </td>
+                    <td data-label="Slug"><code class="code-pill">{{ sub.slug }}</code></td>
+                    <td data-label="Productos" class="text-center">
+                        {% if sub.products_count %}
+                        <span class="status-badge is-info"><i class="bi bi-box-seam" aria-hidden="true"></i> {{ sub.products_count }}</span>
+                        {% else %}
+                        <span class="status-badge is-neutral">0</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="" class="text-end cell-empty">
+                        <div class="cell-actions">
+                            <a href="{% url 'custom_admin_subcategory_edit' sub.id %}" class="btn-icon" title="Editar subcategoría" aria-label="Editar subcategoría {{ sub.name }}">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </a>
+                            <a href="{% url 'custom_admin_subcategory_delete' sub.id %}" class="btn-icon is-delete" title="Eliminar subcategoría" aria-label="Eliminar subcategoría {{ sub.name }}">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="row-empty">
+                    <td colspan="5" class="cell-empty">
+                        <div class="empty-state is-teal">
+                            <span class="empty-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+                            <h2 class="empty-title">Aún no hay subcategorías</h2>
+                            <p class="empty-text">Las subcategorías permiten clasificar productos dentro de una categoría padre.</p>
+                            <div class="empty-actions">
+                                {% if categories_total %}
+                                <a href="{% url 'custom_admin_subcategory_create' %}" class="btn btn-brand">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Crear subcategoría
+                                </a>
+                                {% else %}
+                                <a href="{% url 'custom_admin_category_create' %}" class="btn btn-brand">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Crear categoría padre
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% else %}
+<div class="filter-card">
+    <form method="get" action="{% url 'custom_admin_products' %}" role="search" aria-label="Filtrar productos">
+        <input type="hidden" name="tab" value="products">
+        <div class="filter-row">
+            <label class="search-field" for="productsSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="productsSearch" name="q" value="{{ q }}"
+                       placeholder="Buscar por nombre, marca, modelo o slug…" autocomplete="off">
+                <button type="submit" class="search-submit" aria-label="Buscar productos">
+                    <i class="bi bi-arrow-return-left" aria-hidden="true"></i>
+                </button>
+            </label>
+
+            <div class="filters-more" id="productsMoreFilters">
+                <select name="category" class="form-select filter-select" data-autosubmit aria-label="Filtrar por categoría">
+                    <option value="">Todas las categorías</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if category_id == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+                <select name="available" class="form-select filter-select" data-autosubmit aria-label="Filtrar por visibilidad">
+                    <option value="">Cualquier visibilidad</option>
+                    <option value="yes" {% if available == 'yes' %}selected{% endif %}>Disponibles en tienda</option>
+                    <option value="no" {% if available == 'no' %}selected{% endif %}>Ocultos / no disponibles</option>
+                </select>
+                <button type="submit" class="btn btn-soft">
+                    <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar
+                </button>
+            </div>
+        </div>
+
+        {% if active_filter_count %}
+        <div class="active-filters">
+            <span class="active-filters-label"><i class="bi bi-funnel-fill" aria-hidden="true"></i> Filtros activos:</span>
+            {% if q %}
+            <a class="filter-chip" href="?{% query_remove 'q' %}" title="Quitar búsqueda">
+                “{{ q }}” <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro de búsqueda</span>
+            </a>
+            {% endif %}
+            {% if category_id %}
+                {% for category in categories %}
+                    {% if category_id == category.id|stringformat:"s" %}
+                    <a class="filter-chip" href="?{% query_remove 'category' %}" title="Quitar filtro de categoría">
+                        Categoría: {{ category.name }} <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro de categoría</span>
+                    </a>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            {% if available == 'yes' %}
+            <a class="filter-chip" href="?{% query_remove 'available' %}" title="Quitar filtro de visibilidad">
+                Disponibles <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro Disponibles</span>
+            </a>
+            {% elif available == 'no' %}
+            <a class="filter-chip" href="?{% query_remove 'available' %}" title="Quitar filtro de visibilidad">
+                Ocultos <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro Ocultos</span>
+            </a>
+            {% endif %}
+            <a class="filter-clear" href="{% url 'custom_admin_products' %}">
+                <i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar todo
+            </a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<section class="table-card" aria-label="Listado de productos">
+    <div class="table-wrap">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th scope="col">Producto</th>
+                    <th scope="col">Clasificación</th>
+                    <th scope="col" class="text-end">Precio</th>
+                    <th scope="col" class="text-center">Stock</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td data-label="Producto">
+                        <div class="cell-main">
+                            {% if product.image %}
+                            <img class="thumb-xs" src="{{ product.image.url }}" alt="" loading="lazy">
+                            {% else %}
+                            <span class="thumb-xs thumb-placeholder" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                            {% endif %}
+                            <div class="cell-info">
+                                <span class="cell-title">{{ product.name }}</span>
+                                <span class="cell-sub">{% if product.brand %}{{ product.brand }}{% if product.model %} · {{ product.model }}{% endif %}{% else %}{{ product.slug }}{% endif %}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Clasificación">
+                        <div class="cell-stack">
+                            <span class="status-badge is-teal"><i class="bi bi-tag" aria-hidden="true"></i> {{ product.category.name|default:"Sin categoría" }}</span>
+                            {% if product.product_type %}
+                            <span class="status-badge is-info">{{ product.product_type.name }}</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td data-label="Precio" class="text-end">
+                        <strong class="cell-title">{{ product.price_cop }}</strong>
+                    </td>
+                    <td data-label="Stock" class="text-center">
+                        {% if product.stock == 0 %}
+                        <span class="status-badge is-danger">Agotado</span>
+                        {% elif product.stock <= 3 %}
+                        <span class="status-badge is-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ product.stock }} ud{{ product.stock|pluralize:"s" }}</span>
+                        {% else %}
+                        <span class="status-badge">{{ product.stock }} ud{{ product.stock|pluralize:"s" }}</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Estado">
+                        {% if product.available %}
+                        <span class="status-badge is-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Visible</span>
+                        {% else %}
+                        <span class="status-badge is-neutral"><i class="bi bi-eye-slash" aria-hidden="true"></i> Oculto</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="" class="text-end cell-empty">
+                        <div class="cell-actions">
+                            <a href="{% url 'shop:product_detail' product.id product.slug %}" class="btn-icon" target="_blank" rel="noopener" title="Ver en la tienda" aria-label="Ver {{ product.name }} en la tienda">
+                                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                            <a href="{% url 'custom_admin_product_edit' product.id %}" class="btn-icon" title="Editar producto" aria-label="Editar {{ product.name }}">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </a>
+                            <a href="{% url 'custom_admin_product_delete' product.id %}" class="btn-icon is-delete" title="Eliminar producto" aria-label="Eliminar {{ product.name }}">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="row-empty">
+                    <td colspan="6" class="cell-empty">
+                        {% if active_filter_count %}
+                        <div class="empty-state">
+                            <span class="empty-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                            <h2 class="empty-title">Ningún producto coincide con los filtros</h2>
+                            <p class="empty-text">Prueba con otras palabras o quita algunos filtros para ampliar los resultados.</p>
+                            <div class="empty-actions">
+                                <a href="{% url 'custom_admin_products' %}" class="btn btn-soft">
+                                    <i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar filtros
+                                </a>
+                                <a href="{% url 'custom_admin_product_create' %}" class="btn btn-brand">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto
+                                </a>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="empty-state is-teal">
+                            <span class="empty-icon" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                            <h2 class="empty-title">Tu catálogo está vacío</h2>
+                            <p class="empty-text">Añade tu primer producto con precio, stock e imagen para empezar a vender.</p>
+                            <div class="empty-actions">
+                                <a href="{% url 'custom_admin_product_create' %}" class="btn btn-brand">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Crear primer producto
+                                </a>
+                                {% if not categories_total %}
+                                <a href="{% url 'custom_admin_category_create' %}" class="btn btn-soft">
+                                    <i class="bi bi-tags" aria-hidden="true"></i> Crear categoría primero
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if products.paginator.count %}
+        {% include 'admin/_pagination.html' with page_obj=products label='productos' %}
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

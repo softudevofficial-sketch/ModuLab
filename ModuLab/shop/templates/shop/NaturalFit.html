@@ -1,0 +1,230 @@
+{% extends "shop/base.html" %}
+{% load static humanize %}
+
+{% block title %}Natural Fit | Nutrición Premium{% endblock %}
+
+{% block content %}
+<section class="banner">
+  <div class="banner-left">
+    <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1 mb-3 fw-bold">100% NATURAL</span>
+    <h2>
+      Potencia tu vida con <br>
+      <span class="highlight">Nutrición Superior</span>
+    </h2>
+    <p class="lead text-muted mb-4">Descubre suplementos diseñados para llevar tu rendimiento al siguiente nivel con
+      ingredientes de máxima pureza.</p>
+    <a href="{% url 'shop:catalogo' %}?category=natural-fit" class="banner-btn">
+      Explorar Catálogo <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+  <div class="banner-right">
+    <img src="{% static 'img/nutricion-banner.jpg' %}" alt="Nutrición Premium">
+    <!-- Floating elements for extra depth -->
+    <div class="floating-badge d-none d-lg-block">
+      <i class="bi bi-shield-check text-success"></i>
+      <span>Calidad Certificada</span>
+    </div>
+  </div>
+</section>
+
+<!-- Stats / Features Section -->
+<section class="features-grid py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card glass-effect p-4 rounded-4 text-center">
+          <div class="feature-icon mb-3">💪</div>
+          <h4>Rendimiento</h4>
+          <p class="text-muted">Fórmulas avanzadas para deportistas de alto nivel.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card glass-effect p-4 rounded-4 text-center">
+          <div class="feature-icon mb-3">🌿</div>
+          <h4>Pureza</h4>
+          <p class="text-muted">Ingredientes naturales sin aditivos innecesarios.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card glass-effect p-4 rounded-4 text-center">
+          <div class="feature-icon mb-3">⚡</div>
+          <h4>Energía</h4>
+          <p class="text-muted">Recuperación rápida y vitalidad inmediata.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="info-section">
+  <div class="info-container">
+    <div class="info-text">
+      <h2>Transforma tu cuerpo con inteligencia</h2>
+      <p class="info-description">
+        No somos solo suplementos. Somos ciencia aplicada a tu bienestar.
+        Nuestras proteínas y snacks están formulados para optimizar cada proceso de tu cuerpo.
+      </p>
+      <ul class="info-list">
+        <li>
+          <div class="icon">💪</div>
+          <div>
+            <strong>Proteínas de Elite</strong>
+            <p class="mb-0 small text-light-50">Isolate y Whey de rápida absorción.</p>
+          </div>
+        </li>
+        <li>
+          <div class="icon">🌱</div>
+          <div>
+            <strong>Poder Vegetal</strong>
+            <p class="mb-0 small text-light-50">Aminoácidos esenciales de origen natural.</p>
+          </div>
+        </li>
+        <li>
+          <div class="icon">🥤</div>
+          <div>
+            <strong>Snacks Inteligentes</strong>
+            <p class="mb-0 small text-light-50">Barras y batidos sin azúcar añadida.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="info-images d-none d-md-flex">
+      <img class="image1" src="{% static 'img/info-1.jpeg'%}" alt="Fitness">
+      <img class="image2" src="{% static 'img/info-2.jpg'%}" alt="Suplementos">
+    </div>
+  </div>
+</section>
+
+<!-- Carrusel de Productos -->
+<section class="random-products-carousel py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+      <div class="carousel-header">
+        <h2 class="fw-bold text-dark m-0 display-6">Selección <span class="text-success">Fit</span></h2>
+        <p class="text-muted">Productos recomendados por expertos</p>
+      </div>
+      <div class="carousel-nav-btns d-flex gap-2">
+        <button class="btn btn-nav shadow-sm nav-prev">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button class="btn btn-nav shadow-sm nav-next">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="products-carousel-wrapper">
+      <div class="products-carousel-track" id="random-carousel-track">
+        {% for product in random_products %}
+        <div class="carousel-product-card product-card">
+          <a href="{{ product.get_absolute_url }}">
+            <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}"
+              alt="{{ product.name }}">
+          </a>
+          <div class="card-body">
+            <p class="category">{{ product.category.name }}</p>
+            <h2>{{ product.name }}</h2>
+            <p class="price">{{ product.price_cop }}</p>
+            <a href="{{ product.get_absolute_url }}" class="btn">
+              Ver Detalle
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const track = document.getElementById('random-carousel-track');
+    const prevBtn = document.querySelector('.nav-prev');
+    const nextBtn = document.querySelector('.nav-next');
+
+    if (track && prevBtn && nextBtn) {
+      const scrollNext = () => {
+        const item = track.querySelector('.carousel-product-card');
+        if (!item) return;
+        const itemWidth = item.offsetWidth + 30;
+        if (track.scrollLeft + track.offsetWidth >= track.scrollWidth - 5) {
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: itemWidth, behavior: 'smooth' });
+        }
+      };
+
+      const scrollPrev = () => {
+        const item = track.querySelector('.carousel-product-card');
+        if (!item) return;
+        const itemWidth = item.offsetWidth + 30;
+        if (track.scrollLeft <= 5) {
+          track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: -itemWidth, behavior: 'smooth' });
+        }
+      };
+
+      nextBtn.addEventListener('click', scrollNext);
+      prevBtn.addEventListener('click', scrollPrev);
+
+      let autoScrollInterval = setInterval(scrollNext, 5000);
+      const stopAutoScroll = () => clearInterval(autoScrollInterval);
+      const startAutoScroll = () => {
+        stopAutoScroll();
+        autoScrollInterval = setInterval(scrollNext, 5000);
+      };
+
+      track.addEventListener('mouseenter', stopAutoScroll);
+      track.addEventListener('mouseleave', startAutoScroll);
+      [nextBtn, prevBtn].forEach(btn => {
+        btn.addEventListener('mouseenter', stopAutoScroll);
+        btn.addEventListener('mouseleave', startAutoScroll);
+      });
+    }
+  });
+</script>
+
+<style>
+  .glass-effect {
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: transform 0.3s ease;
+  }
+
+  .glass-effect:hover {
+    transform: translateY(-5px);
+  }
+
+  .dark-mode .glass-effect {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .floating-badge {
+    position: absolute;
+    bottom: 20px;
+    left: -20px;
+    background: #fff;
+    padding: 15px 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+  }
+
+  .feature-icon {
+    font-size: 3rem;
+  }
+
+  .cta-card {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%) !important;
+  }
+
+  .text-light-50 {
+    color: rgba(255, 255, 255, 0.6);
+  }
+</style>
+{% endblock %}

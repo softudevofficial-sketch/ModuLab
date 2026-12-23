@@ -1,0 +1,329 @@
+{% extends "shop/base.html" %}
+{% load static humanize %}
+
+{% block title %}
+{{ product.name }}
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row g-5 align-items-start">
+    <!-- Columna de Imagen -->
+    <div class="col-lg-6">
+      <div class="position-relative">
+        <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}"
+          alt="{{ product.name }}" class="img-fluid rounded-4 shadow-sm w-100 object-fit-contain product-img-bg"
+          style="aspect-ratio: 1/1; max-height: 500px; background-color: #fff; padding: 30px;">
+      </div>
+    </div>
+
+    <!-- Columna de Información -->
+    <div class="col-lg-6">
+      <div class="pe-lg-4">
+        <!-- Categoría (Badge) -->
+        <div class="mb-3">
+          <a href="{{ product.category.get_absolute_url }}"
+            class="badge bg-light text-dark border px-3 py-2 rounded-pill text-decoration-none fw-normal">
+            {{ product.category.name }}
+          </a>
+        </div>
+
+        <!-- Título -->
+        <h1 class="display-5 fw-bold mb-3 text-dark">{{ product.name }}</h1>
+
+        <!-- Precio -->
+        <div class="d-flex align-items-baseline mb-4">
+          <span class="fs-1 fw-bold text-dark">{{ product.price_cop }}</span>
+          <span class="text-muted ms-2 fs-6">COP</span>
+        </div>
+
+        <!-- Especificaciones -->
+        <div class="mb-4 d-flex flex-wrap gap-2">
+          {% if product.brand %}
+          <div class="px-3 py-2 rounded-3 bg-light border d-flex flex-column flex-fill">
+            <span class="text-muted smaller fw-bold text-uppercase" style="font-size: 0.65rem;">Marca</span>
+            <span class="text-dark fw-bold">{{ product.brand }}</span>
+          </div>
+          {% endif %}
+          
+          {% if product.model %}
+          <div class="px-3 py-2 rounded-3 bg-light border d-flex flex-column flex-fill">
+            <span class="text-muted smaller fw-bold text-uppercase" style="font-size: 0.65rem;">Modelo</span>
+            <span class="text-dark fw-bold">{{ product.model }}</span>
+          </div>
+          {% endif %}
+
+          {% if product.format %}
+          <div class="px-3 py-2 rounded-3 bg-light border d-flex flex-column flex-fill">
+            <span class="text-muted smaller fw-bold text-uppercase" style="font-size: 0.65rem;">Formato</span>
+            <span class="text-dark fw-bold">{{ product.format }}</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Descripción -->
+        {% if product.description %}
+        <div class="mb-5">
+          <h5 class="fw-bold fs-6 text-dark mb-2">Descripción</h5>
+          <p class="text-muted lh-lg">
+            {{ product.description }}
+          </p>
+        </div>
+        {% endif %}
+
+        <!-- Stock Logic & Form -->
+        {% if request.user.is_authenticated %}
+        <!-- Formulario -->
+        <form action="{% url 'cart:cart_add' product.id %}" method="post" class="mb-4">
+          {% csrf_token %}
+
+          <div class="mb-4">
+            <label class="form-label fw-bold text-dark mb-2">Cantidad</label>
+            <div class="d-flex align-items-center gap-3">
+              <div class="quantity-stepper">
+                <button type="button" class="stepper-btn" id="btn-minus" aria-label="Disminuir cantidad">
+                  <i class="bi bi-dash"></i>
+                </button>
+                <div class="stepper-display">
+                  <span id="stepper-value">1</span>
+                </div>
+                <button type="button" class="stepper-btn" id="btn-plus" aria-label="Aumentar cantidad">
+                  <i class="bi bi-plus"></i>
+                </button>
+                {{ cart_product_form.quantity }}
+              </div>
+              {% if product.available and product.stock > 0 %}
+              <div class="stock-info">
+                <span class="text-success small fw-bold"><i class="bi bi-check-circle-fill me-1"></i>En Stock</span>
+                <div class="text-muted smaller">{{ product.stock }} disponibles</div>
+              </div>
+              {% else %}
+              <span class="text-danger small fw-bold"><i class="bi bi-x-circle-fill me-1"></i>Agotado</span>
+              {% endif %}
+            </div>
+            <!-- Ocultar otros campos del form -->
+            {% for field in cart_product_form %}
+            {% if field.name != 'quantity' %}
+            {{ field }}
+            {% endif %}
+            {% endfor %}
+          </div>
+
+          <!-- Botones de Acción -->
+          <div class="d-grid gap-3">
+            {% if product.available and product.stock > 0 %}
+            <button type="submit" class="btn btn-dark btn-lg rounded-pill py-3 shadow-sm hover-lift">
+              <i class="bi bi-cart-plus me-2"></i> Agregar al Carrito
+            </button>
+            {% else %}
+            <button type="button" class="btn btn-secondary btn-lg rounded-pill py-3 opacity-50 cursor-not-allowed" disabled>
+              Agotado
+            </button>
+            {% endif %}
+
+            <a href="https://wa.me/573145726542?text=Hola,%20quisiera%20más%20información%20sobre%20{{ product.name|urlencode }}"
+              target="_blank" class="btn btn-outline-success btn-lg rounded-pill py-2 hover-lift">
+              <i class="bi bi-whatsapp me-2"></i> Consultar por WhatsApp
+            </a>
+
+            <button type="button" class="btn btn-outline-secondary btn-lg rounded-pill py-2 hover-lift" id="shareBtn">
+              <i class="bi bi-share me-2"></i> Compartir Producto
+            </button>
+          </div>
+        </form>
+        {% else %}
+        <div class="mb-5 p-4 bg-light rounded-4 border login-prompt-card">
+          <h6 class="fw-bold text-dark mb-3"><i class="bi bi-lock-fill me-2"></i>Inicia Sesión para Comprar</h6>
+          <p class="text-muted small mb-4">Debes estar registrado para agregar este producto a tu carrito.</p>
+          <div class="d-grid gap-2">
+            <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-dark rounded-pill py-2 fw-bold shadow-sm">
+              Iniciar Sesión
+            </a>
+            <a href="{% url 'account_signup' %}" class="btn btn-outline-dark rounded-pill py-2 fw-bold">
+              Crear una Cuenta
+            </a>
+          </div>
+        </div>
+
+        <div class="d-grid gap-3">
+          <a href="https://wa.me/573145726542?text=Hola,%20quisiera%20más%20información%20sobre%20{{ product.name|urlencode }}"
+            target="_blank" class="btn btn-outline-success btn-lg rounded-pill py-2">
+            <i class="bi bi-whatsapp me-2"></i> Consultar por WhatsApp
+          </a>
+
+          <button type="button" class="btn btn-outline-secondary btn-lg rounded-pill py-2" id="shareBtn">
+            <i class="bi bi-share me-2"></i> Compartir Producto
+          </button>
+        </div>
+        {% endif %}
+
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Premium Stepper Design */
+  .quantity-stepper {
+    display: flex;
+    align-items: center;
+    background: #f1f3f5;
+    border-radius: 12px;
+    padding: 4px;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+  }
+
+  .stepper-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: #fff;
+    color: #212529;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: all 0.2s ease;
+  }
+
+  .stepper-btn:hover {
+    background: #e9ecef;
+    transform: translateY(-1px);
+  }
+
+  .stepper-btn:active {
+    transform: translateY(0);
+    background: #dee2e6;
+  }
+
+  .stepper-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #f8f9fa;
+  }
+
+  .stepper-display {
+    min-width: 45px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #212529;
+    user-select: none;
+  }
+
+  .stock-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .smaller {
+    font-size: 0.75rem;
+  }
+
+  .hover-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+
+  /* Dark Mode support for Detail Page */
+  body.dark-mode .quantity-stepper {
+    background: #2a2a2a;
+    border-color: #333;
+  }
+
+  body.dark-mode .stepper-btn {
+    background: #3a3a3a;
+    color: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  body.dark-mode .stepper-btn:hover {
+    background: #4a4a4a;
+  }
+
+  body.dark-mode .stepper-display {
+    color: #fff;
+  }
+
+  body.dark-mode .text-dark {
+    color: #f8f9fa !important;
+  }
+
+  body.dark-mode .login-prompt-card {
+    background-color: #1e1e1e !important;
+    border-color: #333 !important;
+  }
+
+  .product-img-bg {
+    background-color: #f8f9fa;
+    transition: background-color 0.3s ease;
+  }
+
+  body.dark-mode .product-img-bg {
+    background-color: #1a1a1a !important;
+  }
+</style>
+
+<script>
+  // Stepper Logic
+  const btnMinus = document.getElementById('btn-minus');
+  const btnPlus = document.getElementById('btn-plus');
+  const stepperValue = document.getElementById('stepper-value');
+  const quantityInput = document.querySelector('.quantity-input');
+
+  if (btnMinus && btnPlus && stepperValue && quantityInput) {
+    const maxStock = parseInt(quantityInput.getAttribute('max')) || 1;
+    const minStock = parseInt(quantityInput.getAttribute('min')) || 1;
+
+    const updateStepper = (val) => {
+      let current = parseInt(stepperValue.textContent);
+      let next = current + val;
+
+      if (next >= minStock && next <= maxStock) {
+        stepperValue.textContent = next;
+        quantityInput.value = next;
+      }
+
+      // Update button states
+      btnMinus.disabled = (parseInt(stepperValue.textContent) <= minStock);
+      btnPlus.disabled = (parseInt(stepperValue.textContent) >= maxStock);
+    };
+
+    btnMinus.addEventListener('click', () => updateStepper(-1));
+    btnPlus.addEventListener('click', () => updateStepper(1));
+
+    // Initialize state
+    updateStepper(0);
+  }
+
+  // Share Logic
+  document.getElementById('shareBtn').addEventListener('click', async () => {
+    const shareData = {
+      title: '{{ product.name }}',
+      text: 'Mira este producto increíble: {{ product.name }}',
+      url: window.location.href
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        console.log('Error sharing:', err);
+      }
+    } else {
+      // Fallback: copy to clipboard
+      navigator.clipboard.writeText(window.location.href)
+        .then(() => alert('Link copiado al portapapeles!'))
+        .catch(err => console.error('Error copying:', err));
+    }
+  });
+</script>
+{% endblock %}

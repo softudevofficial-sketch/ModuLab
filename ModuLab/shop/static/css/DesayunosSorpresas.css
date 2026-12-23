@@ -1,0 +1,68 @@
+.banner-breakfast {
+    flex-direction: column; /* texto arriba, imagen abajo */
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 50px 20px; /* espacio alrededor */
+    
+}
+
+.banner-breakfast h1 {
+    font-family: 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 2rem; /* tamaño grande */
+    font-weight: 600;
+    margin-bottom: 20px; /* separación con la imagen */
+    margin-bottom: 4%;
+}
+
+.banner-breakfast img {
+    max-width: 341px; /* ancho máximo de la imagen */
+    width: 100%; /* que se adapte a pantallas pequeñas */
+    height: 341px;
+}
+
+.content-breakfast {
+    display: flex;
+    align-items: center;        /* Centrar verticalmente */
+    justify-content: center;    /* Centrar horizontalmente */
+    gap: 40px;                  /* Espacio entre columnas */
+    padding: 60px 20px;
+    max-width: 1100px;          /* Ancho máximo del contenedor */
+    margin: 0 auto;             /* Centrar en la página */
+}
+
+.content-breakfast .content-image img {
+    max-width: 300px;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+.content-breakfast .content-text {
+    max-width: 500px;
+}
+
+.content-breakfast .content-text h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    font-family: 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.content-breakfast .content-text p {
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.content-breakfast .content-text a {
+    display: inline-block;
+    font-weight: 600;
+    text-decoration: none;
+    font-family: 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, sans-serif;
+    transition: transform 0.2s ease;
+}
+
+.content-breakfast .content-text a:hover {
+    transform: translateX(5px);
+}

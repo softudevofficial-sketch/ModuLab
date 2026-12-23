@@ -1,0 +1,125 @@
+{% extends 'admin_base.html' %}
+{% load humanize %}
+
+{% block title %}Ajustes{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">Ajustes</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Ajustes de la cuenta</h1>
+        <p class="page-subtitle">Actualiza tu perfil de administrador y mantén segura tu contraseña de acceso al panel.</p>
+    </div>
+</header>
+
+<div class="form-layout">
+    <form method="post" action="{% url 'custom_admin_settings' %}" enctype="multipart/form-data" class="panel-card" novalidate>
+        {% csrf_token %}
+
+        <section class="form-section" aria-labelledby="settings-profile-title">
+            <div class="form-section-head">
+                <h2 class="form-section-title" id="settings-profile-title">
+                    <i class="bi bi-person-badge" aria-hidden="true"></i> Perfil del administrador
+                </h2>
+                <p class="form-section-desc">Estos datos se usan para mostrar tu identidad dentro del panel.</p>
+            </div>
+
+            <div class="upload-box" style="margin-bottom:1.2rem;">
+                <div class="upload-preview" id="avatarPreview" aria-hidden="true">
+                    {% if profile.image %}
+                    <img src="{{ profile.image.url }}" alt="" data-preview-img>
+                    {% else %}
+                    <span data-preview-placeholder><i class="bi bi-person"></i></span>
+                    {% endif %}
+                </div>
+                <div class="upload-controls">
+                    <label class="form-label" for="id_image">Foto de perfil</label>
+                    <input type="file" name="image" id="id_image" class="form-control" accept="image/*"
+                           data-preview-input data-preview-box="#avatarPreview" aria-describedby="avatarHelp">
+                    <span class="form-text" id="avatarHelp">JPG, PNG o WebP. Se recorta en círculo dentro del panel.</span>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label class="form-label" for="settingsFirstName">Nombres</label>
+                    <input type="text" name="first_name" id="settingsFirstName" class="form-control"
+                           value="{{ user.first_name }}" autocomplete="given-name" placeholder="Tu nombre">
+                </div>
+                <div class="field">
+                    <label class="form-label" for="settingsLastName">Apellidos</label>
+                    <input type="text" name="last_name" id="settingsLastName" class="form-control"
+                           value="{{ user.last_name }}" autocomplete="family-name" placeholder="Tus apellidos">
+                </div>
+                <div class="field col-span">
+                    <label class="form-label" for="settingsEmail">Correo electrónico <span class="required-mark" title="Obligatorio">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+                        <input type="email" name="email" id="settingsEmail" class="form-control" required
+                               value="{{ user.email }}" autocomplete="email" placeholder="tu@correo.com">
+                    </div>
+                    <span class="form-text">Se usa para notificaciones del sistema y recuperación de acceso.</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="form-actions">
+            <button type="reset" class="btn btn-ghost">Descartar cambios</button>
+            <button type="submit" class="btn btn-brand">
+                <i class="bi bi-check-lg" aria-hidden="true"></i> Guardar cambios
+            </button>
+        </div>
+    </form>
+
+    <aside class="aside-stack" aria-label="Información de la cuenta">
+        <section class="summary-card">
+            <div class="summary-preview">
+                {% if profile.image %}
+                <span class="avatar avatar-xl"><img src="{{ profile.image.url }}" alt="" style="width:100%;height:100%;object-fit:cover;"></span>
+                {% else %}
+                <span class="avatar avatar-xl" aria-hidden="true">{{ admin_initials|default:user.username|first|upper }}</span>
+                {% endif %}
+                <h2 class="summary-name">{{ admin_display_name|default:user.username }}</h2>
+                <p class="summary-sub">{% if user.is_superuser %}Superadministrador{% else %}Administrador{% endif %}</p>
+            </div>
+            <ul class="summary-list">
+                <li><span>Usuario</span><strong>{{ user.username }}</strong></li>
+                <li><span>Correo</span><strong>{{ user.email|default:"—" }}</strong></li>
+                <li><span>Miembro desde</span><strong>{{ user.date_joined|date:"d M Y" }}</strong></li>
+                <li><span>Último acceso</span><strong>{% if user.last_login %}{{ user.last_login|date:"d M Y · H:i" }}{% else %}—{% endif %}</strong></li>
+            </ul>
+        </section>
+
+        <section class="summary-card">
+            <h2 class="summary-title"><i class="bi bi-shield-lock" aria-hidden="true"></i> Seguridad</h2>
+            <p class="form-text" style="margin-top:0; margin-bottom:0.9rem;">
+                Cambia tu contraseña periódicamente. Se cerrarán las sesiones de otros dispositivos y esta se mantendrá activa.
+            </p>
+            <a href="{% url 'custom_admin_password_change' %}" class="btn btn-soft w-100">
+                <i class="bi bi-key" aria-hidden="true"></i> Cambiar contraseña
+            </a>
+        </section>
+
+        <section class="summary-card">
+            <h2 class="summary-title"><i class="bi bi-lightning-charge" aria-hidden="true"></i> Accesos</h2>
+            <div class="quick-links" style="grid-template-columns:1fr;">
+                <a class="quick-link" href="{% url 'custom_admin_banners' %}">
+                    <i class="bi bi-images" aria-hidden="true"></i> Gestionar banners de inicio
+                </a>
+                <a class="quick-link" href="{% url 'custom_admin_users' %}">
+                    <i class="bi bi-people" aria-hidden="true"></i> Gestionar usuarios
+                </a>
+                <a class="quick-link" href="/admin/" target="_blank" rel="noopener">
+                    <i class="bi bi-shield-lock" aria-hidden="true"></i> Abrir Django admin
+                </a>
+            </div>
+        </section>
+    </aside>
+</div>
+{% endblock %}

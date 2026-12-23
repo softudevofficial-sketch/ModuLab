@@ -1,0 +1,209 @@
+{% extends 'admin_base.html' %}
+{% load humanize shop_extras %}
+
+{% block title %}Usuarios{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">Usuarios</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Usuarios</h1>
+        <p class="page-subtitle">Administra cuentas de clientes y del equipo: roles, estado de acceso y credenciales.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'custom_admin_users' %}" class="btn btn-soft">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+        </a>
+        <a href="{% url 'custom_admin_user_create' %}" class="btn btn-brand">
+            <i class="bi bi-person-plus" aria-hidden="true"></i> Nuevo usuario
+        </a>
+    </div>
+</header>
+
+<div class="filter-card">
+    <form method="get" action="{% url 'custom_admin_users' %}" role="search" aria-label="Filtrar usuarios">
+        <div class="filter-row">
+            <label class="search-field" for="usersSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" id="usersSearch" name="q" value="{{ q }}"
+                       placeholder="Buscar por usuario, nombre o correo…" autocomplete="off">
+                <button type="submit" class="search-submit" aria-label="Buscar usuarios">
+                    <i class="bi bi-arrow-return-left" aria-hidden="true"></i>
+                </button>
+            </label>
+
+            <div class="filters-more" id="usersMoreFilters">
+                <select name="role" class="form-select filter-select" data-autosubmit aria-label="Filtrar por rol">
+                    <option value="">Todos los roles</option>
+                    <option value="superuser" {% if role == 'superuser' %}selected{% endif %}>Superadministradores</option>
+                    <option value="staff" {% if role == 'staff' %}selected{% endif %}>Equipo (staff)</option>
+                    <option value="customer" {% if role == 'customer' %}selected{% endif %}>Clientes</option>
+                </select>
+                <select name="state" class="form-select filter-select" data-autosubmit aria-label="Filtrar por estado">
+                    <option value="">Cualquier estado</option>
+                    <option value="active" {% if state == 'active' %}selected{% endif %}>Activos</option>
+                    <option value="inactive" {% if state == 'inactive' %}selected{% endif %}>Inactivos</option>
+                </select>
+                <button type="submit" class="btn btn-soft">
+                    <i class="bi bi-funnel" aria-hidden="true"></i> Filtrar
+                </button>
+            </div>
+        </div>
+
+        {% if active_filter_count %}
+        <div class="active-filters">
+            <span class="active-filters-label"><i class="bi bi-funnel-fill" aria-hidden="true"></i> Filtros activos:</span>
+            {% if q %}
+            <a class="filter-chip" href="?{% query_remove 'q' %}" title="Quitar búsqueda">
+                “{{ q }}” <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro de búsqueda</span>
+            </a>
+            {% endif %}
+            {% if role == 'superuser' %}
+            <a class="filter-chip" href="?{% query_remove 'role' %}" title="Quitar filtro de rol">
+                Superadministradores <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro de rol</span>
+            </a>
+            {% elif role == 'staff' %}
+            <a class="filter-chip" href="?{% query_remove 'role' %}" title="Quitar filtro de rol">
+                Equipo (staff) <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro de rol</span>
+            </a>
+            {% elif role == 'customer' %}
+            <a class="filter-chip" href="?{% query_remove 'role' %}" title="Quitar filtro de rol">
+                Clientes <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro de rol</span>
+            </a>
+            {% endif %}
+            {% if state == 'active' %}
+            <a class="filter-chip" href="?{% query_remove 'state' %}" title="Quitar filtro de estado">
+                Activos <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro Activos</span>
+            </a>
+            {% elif state == 'inactive' %}
+            <a class="filter-chip" href="?{% query_remove 'state' %}" title="Quitar filtro de estado">
+                Inactivos <i class="bi bi-x" aria-hidden="true"></i><span class="visually-hidden">Quitar filtro Inactivos</span>
+            </a>
+            {% endif %}
+            <a class="filter-clear" href="{% url 'custom_admin_users' %}">
+                <i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar todo
+            </a>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<section class="table-card" aria-label="Listado de usuarios">
+    <div class="table-wrap">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th scope="col">Usuario</th>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Rol</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Registro</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td data-label="Usuario">
+                        <div class="cell-main">
+                            <span class="avatar" aria-hidden="true">{{ u.username|first|upper }}</span>
+                            <div class="cell-info">
+                                <span class="cell-title">
+                                    {{ u.username }}
+                                    {% if u.id == request.user.id %}<span class="status-badge is-teal" style="margin-left:0.25rem;">Tú</span>{% endif %}
+                                </span>
+                                <span class="cell-sub clamp">{{ u.email|default:"Sin correo" }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Nombre">
+                        <span class="cell-title" style="font-weight:500;">
+                            {% if u.get_full_name %}{{ u.get_full_name }}{% else %}<span class="text-muted">Sin nombre</span>{% endif %}
+                        </span>
+                    </td>
+                    <td data-label="Rol">
+                        {% if u.is_superuser %}
+                        <span class="status-badge is-violet"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Superadmin</span>
+                        {% elif u.is_staff %}
+                        <span class="status-badge is-info"><i class="bi bi-person-badge" aria-hidden="true"></i> Equipo</span>
+                        {% else %}
+                        <span class="status-badge is-neutral"><i class="bi bi-person" aria-hidden="true"></i> Cliente</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Estado">
+                        {% if u.is_active %}
+                        <span class="status-badge is-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Activo</span>
+                        {% else %}
+                        <span class="status-badge is-danger"><i class="bi bi-slash-circle" aria-hidden="true"></i> Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Registro">
+                        <div class="cell-info">
+                            <span class="cell-sub" style="color:var(--text-2);">{{ u.date_joined|date:"d M Y" }}</span>
+                            <span class="cell-sub">Último acceso: {% if u.last_login %}{{ u.last_login|date:"d M Y · H:i" }}{% else %}nunca{% endif %}</span>
+                        </div>
+                    </td>
+                    <td data-label="" class="text-end cell-empty">
+                        <div class="cell-actions">
+                            <a href="{% url 'custom_admin_user_edit' u.id %}" class="btn-icon" title="Editar usuario" aria-label="Editar usuario {{ u.username }}">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </a>
+                            {% if u.id != request.user.id and not u.is_superuser %}
+                            <a href="{% url 'custom_admin_user_delete' u.id %}" class="btn-icon is-delete" title="Eliminar usuario" aria-label="Eliminar usuario {{ u.username }}">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </a>
+                            {% else %}
+                            <span class="btn-icon" aria-hidden="true" style="opacity:0.4; cursor:not-allowed;" title="{% if u.id == request.user.id %}No puedes eliminar tu propia cuenta{% else %}Los superadministradores están protegidos{% endif %}">
+                                <i class="bi bi-shield-check"></i>
+                            </span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="row-empty">
+                    <td colspan="6" class="cell-empty">
+                        {% if active_filter_count %}
+                        <div class="empty-state">
+                            <span class="empty-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                            <h2 class="empty-title">Ningún usuario coincide con los filtros</h2>
+                            <p class="empty-text">Prueba con otras palabras o quita algunos filtros para ampliar los resultados.</p>
+                            <div class="empty-actions">
+                                <a href="{% url 'custom_admin_users' %}" class="btn btn-soft">
+                                    <i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar filtros
+                                </a>
+                                <a href="{% url 'custom_admin_user_create' %}" class="btn btn-brand">
+                                    <i class="bi bi-person-plus" aria-hidden="true"></i> Nuevo usuario
+                                </a>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="empty-state is-teal">
+                            <span class="empty-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                            <h2 class="empty-title">Aún no hay usuarios registrados</h2>
+                            <p class="empty-text">Cuando los clientes creen su cuenta aparecerán aquí. También puedes invitar a alguien del equipo.</p>
+                            <div class="empty-actions">
+                                <a href="{% url 'custom_admin_user_create' %}" class="btn btn-brand">
+                                    <i class="bi bi-person-plus" aria-hidden="true"></i> Crear usuario
+                                </a>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if users.paginator.count %}
+        {% include 'admin/_pagination.html' with page_obj=users label='usuarios' %}
+    {% endif %}
+</section>
+{% endblock %}

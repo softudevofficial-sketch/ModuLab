@@ -1,0 +1,104 @@
+{% extends "shop/base.html" %}
+{% load static humanize %}
+
+{% block title %}Pago con Wompi | MobiLab{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/Pago.css' %}?v=1">
+
+<section class="pago-page">
+    <div class="pago-grid is-single">
+        <div class="pago-card pago-status">
+
+            {% if approved %}
+            <div class="pago-status-icon is-success" aria-hidden="true"><i class="bi bi-check-circle-fill"></i></div>
+            <h1 class="pago-title">¡Pago aprobado!</h1>
+            <p class="pago-sub">Tu pago se procesó correctamente con Wompi. Te enviamos la factura y la confirmación a tu correo.</p>
+
+            {% elif failed %}
+            <div class="pago-status-icon is-danger" aria-hidden="true"><i class="bi bi-x-circle-fill"></i></div>
+            <h1 class="pago-title">Tu pago no fue aprobado</h1>
+            <p class="pago-sub">Wompi rechazó o anuló la transacción. No se realizó ningún cobro; puedes intentarlo de nuevo con otro medio de pago.</p>
+
+            {% elif pending %}
+            <div class="pago-status-icon is-warning" aria-hidden="true"><i class="bi bi-hourglass-split"></i></div>
+            <h1 class="pago-title">Tu pago está en proceso</h1>
+            <p class="pago-sub">Wompi nos avisará cuando la transacción termine. Te confirmaremos por correo en cuanto se apruebe; no cierres tus datos de contacto.</p>
+
+            {% else %}
+            <div class="pago-status-icon is-warning" aria-hidden="true"><i class="bi bi-shield-check"></i></div>
+            <h1 class="pago-title">Estamos confirmando tu pago</h1>
+            <p class="pago-sub">
+                {% if transaction_id %}
+                Todavía no pudimos verificar la transacción con Wompi. En unos minutos recibirás la confirmación por correo.
+                {% else %}
+                No recibimos el identificador de la transacción. Si ya pagaste, te confirmaremos por correo cuando Wompi nos notifique.
+                {% endif %}
+            </p>
+            {% endif %}
+
+            {% if order %}
+            <div class="pago-receipt">
+                <div class="pago-receipt-row">
+                    <span>Pedido</span>
+                    <strong>#ORD-{{ order.id }}</strong>
+                </div>
+                <div class="pago-receipt-row">
+                    <span>Cliente</span>
+                    <strong>{{ order.first_name }} {{ order.last_name }}</strong>
+                </div>
+                <div class="pago-receipt-row">
+                    <span>Total</span>
+                    <strong>${{ order.get_total_cost|floatformat:0|intcomma }} COP</strong>
+                </div>
+                <div class="pago-receipt-row">
+                    <span>Estado</span>
+                    <strong>{% if order.paid %}Pagado{% else %}Pendiente de pago{% endif %}</strong>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if transaction_id %}
+            <p class="pago-tx">ID de transacción Wompi: {{ transaction_id }}</p>
+            {% endif %}
+
+            <div class="pago-actions is-inline">
+                {% if approved %}
+                <a href="{% url 'shop:catalogo' %}" class="pago-btn">
+                    <i class="bi bi-shop" aria-hidden="true"></i> Seguir comprando
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'orders:order_list' %}" class="pago-btn pago-btn-ghost">
+                    <i class="bi bi-receipt" aria-hidden="true"></i> Mis pedidos
+                </a>
+                {% endif %}
+
+                {% elif failed %}
+                {% if order and not order.paid %}
+                <form action="{% url 'payment:process' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="pago-btn">
+                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Intentar pagar de nuevo
+                    </button>
+                </form>
+                {% endif %}
+                <a href="{% url 'orders:order_created' %}" class="pago-btn pago-btn-ghost">
+                    <i class="bi bi-receipt" aria-hidden="true"></i> Ver mi pedido
+                </a>
+                {% else %}
+                <a href="{% url 'shop:catalogo' %}" class="pago-btn">
+                    <i class="bi bi-shop" aria-hidden="true"></i> Volver a la tienda
+                </a>
+                <a href="{% url 'orders:order_created' %}" class="pago-btn pago-btn-ghost">
+                    <i class="bi bi-receipt" aria-hidden="true"></i> Ver mi pedido
+                </a>
+                {% endif %}
+            </div>
+
+            {% if not approved and order and not order.paid %}
+            <p class="pago-note">¿Prefieres otro medio? En los datos de tu pedido también puedes pagar por Nequi enviando el comprobante.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Banners{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">Banners</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">Banners de inicio</h1>
+        <p class="page-subtitle">Administra el carrusel principal de la tienda. El orden más bajo aparece primero.</p>
+    </div>
+    <div class="page-actions">
+        <a href="/" class="btn btn-soft" target="_blank" rel="noopener">
+            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ver portada
+        </a>
+        <a href="{% url 'custom_admin_banner_create' %}" class="btn btn-brand">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo banner
+        </a>
+    </div>
+</header>
+
+<section class="table-card" aria-label="Listado de banners">
+    <div class="table-wrap">
+        <table class="ui-table">
+            <thead>
+                <tr>
+                    <th scope="col">Banner</th>
+                    <th scope="col" class="text-center">Orden</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col" class="text-end"><span class="visually-hidden">Acciones</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for banner in banners %}
+                <tr>
+                    <td data-label="Banner">
+                        <div class="cell-main">
+                            {% if banner.image %}
+                            <img class="thumb-wide" src="{{ banner.image.url }}" alt="Vista previa de {{ banner.title|default:'banner' }}" loading="lazy">
+                            {% else %}
+                            <span class="thumb-wide thumb-placeholder" aria-hidden="true"><i class="bi bi-image"></i></span>
+                            {% endif %}
+                            <div class="cell-info">
+                                <span class="cell-title">{% if banner.title %}{{ banner.title }}{% else %}<span class="text-muted">Banner sin título</span>{% endif %}</span>
+                                <span class="cell-sub">ID #{{ banner.id }} · Imagen 16:9 recomendada</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Orden" class="text-center">
+                        <span class="status-badge is-info"><i class="bi bi-sort-numeric-down" aria-hidden="true"></i> {{ banner.order }}</span>
+                    </td>
+                    <td data-label="Estado">
+                        {% if banner.active %}
+                        <span class="status-badge is-success"><i class="bi bi-eye-fill" aria-hidden="true"></i> Visible</span>
+                        {% else %}
+                        <span class="status-badge is-neutral"><i class="bi bi-eye-slash" aria-hidden="true"></i> Oculto</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="" class="text-end cell-empty">
+                        <div class="cell-actions">
+                            <a href="{% url 'custom_admin_banner_edit' banner.id %}" class="btn-icon" title="Editar banner" aria-label="Editar banner {% if banner.title %}{{ banner.title }}{% else %}#{{ banner.id }}{% endif %}">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </a>
+                            <a href="{% url 'custom_admin_banner_delete' banner.id %}" class="btn-icon is-delete" title="Eliminar banner" aria-label="Eliminar banner {% if banner.title %}{{ banner.title }}{% else %}#{{ banner.id }}{% endif %}">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="row-empty">
+                    <td colspan="4" class="cell-empty">
+                        <div class="empty-state is-teal">
+                            <span class="empty-icon" aria-hidden="true"><i class="bi bi-images"></i></span>
+                            <h2 class="empty-title">Aún no hay banners</h2>
+                            <p class="empty-text">Añade un banner para destacar promociones o novedades en la portada de la tienda.</p>
+                            <div class="empty-actions">
+                                <a href="{% url 'custom_admin_banner_create' %}" class="btn btn-brand">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Crear primer banner
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if banners %}
+    <div class="table-footer">
+        <span class="results-info">Mostrando <strong>{{ banners|length }}</strong> banner{{ banners|length|pluralize }} en total</span>
+        <span class="results-info">Orden actual: de menor a mayor</span>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

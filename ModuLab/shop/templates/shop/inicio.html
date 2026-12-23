@@ -1,0 +1,208 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}Inicio | MobiLab{% endblock %}
+
+{% block content %}
+<!-- ✅ Slider / Banner -->
+<section class="slider-container container"> <!-- Contenedor padre con Flexbox -->
+  <div class="text-content">
+    <h1 class="text-2xl">Ingeniería de precisión para laboratorios</h1>
+    <p class="text-bold">Mobiliario técnico y soluciones a medida</p>
+  </div>
+
+  <!-- Banner a la derecha de text-content -->
+  <div class="hero-banner">
+    <img src="{% static 'img/mesas_antivibratorias.png' %}?v=2" alt="Mesas antivibratorias" class="hero-banner-img hero-banner-img-light">
+    <img src="{% static 'img/mesas_antivibratorias_dark.png' %}?v=2" alt="Mesas antivibratorias" class="hero-banner-img hero-banner-img-dark" aria-hidden="true">
+  </div>
+</section>
+
+<!-- Carrusel Mesas Antivibratorias (Diseño Fintech con pestañas) -->
+<section class="mesas-carousel-section container">
+  <div class="mesas-carousel-head">
+    <span class="mesas-eyebrow"><span class="mesas-eyebrow-dot"></span> Línea especializada</span>
+    <h2 class="mesas-title">Mesas antivibratorias para cada necesidad</h2>
+    <p class="mesas-subtitle">Descubre la configuración ideal para tu laboratorio: precisión, estabilidad y desempeño en cada modelo.</p>
+  </div>
+
+  <section class="car" id="mesasCar" aria-roledescription="carrusel" aria-label="Modelos de mesas antivibratorias">
+    <div class="tabs" role="tablist" id="mesasTabs"></div>
+    <div class="grid">
+      <div class="media" id="mesasMedia">
+      </div>
+      <div class="content" id="mesasContent" aria-live="polite"></div>
+    </div>
+  </section>
+</section>
+
+<script>
+  (function () {
+    var S = [
+      {
+        tier: "Básica",
+        name: "Mesa Antivibratoria Básica",
+        tag: "Estabilidad confiable para balanzas y microscopios de uso diario.",
+        img: "{% static 'img/mesa-antivibratoriaBasica.jpeg' %}",
+        color: "#4fb3e8",
+        iso: "85",
+        feat: [
+          "Aislamiento estándar",
+          "Estructura robusta",
+          "Alto rendimiento"
+        ]
+      },
+      {
+        tier: "Mixta",
+        name: "Mesa Antivibratoria Mixta",
+        tag: "El equilibrio perfecto entre rendimiento y flexibilidad.",
+        img: "{% static 'img/mesa-antivibratoriaMixta.jpeg' %}",
+        color: "#34d399",
+        iso: "92",
+        feat: [
+          "Configuración flexible",
+          "Mayor capacidad",
+          "Uso multifuncional"
+        ]
+      },
+      {
+        tier: "Premium",
+        name: "Mesa Antivibratoria Premium",
+        tag: "Máximo aislamiento y precisión para instrumentos críticos.",
+        img: "{% static 'img/mesa-antivibratoriaPremium.jpeg' %}",
+        color: "#fbbf24",
+        iso: "98",
+        feat: [
+          "Aislamiento superior",
+          "Máxima precisión",
+          "Acabado premium"
+        ]
+      }
+    ];
+
+    var car = document.getElementById("mesasCar");
+    var tabs = document.getElementById("mesasTabs");
+    var media = document.getElementById("mesasMedia");
+    var content = document.getElementById("mesasContent");
+    var i = 0, playing = true, t;
+
+    S.forEach(function (s, k) {
+      var b = document.createElement("button");
+      b.className = "tab";
+      b.role = "tab";
+      b.style.setProperty("--c", s.color);
+      b.innerHTML = s.tier + '<span class="bar"><i></i></span>';
+      b.onclick = (function (idx) { return function () { go(idx); }; })(k);
+      tabs.appendChild(b);
+
+      var im = document.createElement("img");
+      im.src = s.img;
+      im.alt = s.name;
+      media.appendChild(im);
+    });
+
+    function render() {
+      var s = S[i];
+      car.style.setProperty("--c", s.color);
+
+      var tabChildren = tabs.children;
+      for (var kk = 0; kk < tabChildren.length; kk++) {
+        var b = tabChildren[kk];
+        if (kk === i && playing) {
+          b.className = "tab on play";
+        } else if (kk === i) {
+          b.className = "tab on";
+        } else {
+          b.className = "tab";
+        }
+        b.setAttribute("aria-selected", kk === i);
+      }
+
+      var imgs = media.querySelectorAll("img");
+      for (var kk = 0; kk < imgs.length; kk++) {
+        if (kk === i) {
+          imgs[kk].classList.add("on");
+        } else {
+          imgs[kk].classList.remove("on");
+        }
+      }
+
+      content.classList.remove("anim");
+      void content.offsetWidth;
+      content.classList.add("anim");
+
+      var featHtml = "";
+      for (var fk = 0; fk < s.feat.length; fk++) {
+        featHtml += "<li>" + s.feat[fk] + "</li>";
+      }
+
+      content.innerHTML =
+        '<div>' +
+        '<p class="count">' + (i + 1) + " / " + S.length + '</p>' +
+        '<h2>' + s.name + '</h2>' +
+        '<p class="tagline">' + s.tag + '</p>' +
+        '</div>' +
+        '<div>' +
+        '<div class="iso-h"><span>Nivel de aislamiento</span><b>' + s.iso + '%</b></div>' +
+        '<div class="track"><div style="width:' + s.iso + '%"></div></div>' +
+        '</div>' +
+        '<ul>' + featHtml + '</ul>';
+
+      clearInterval(t);
+      if (playing) {
+        t = setInterval(function () {
+          i = (i + 1) % S.length;
+          render();
+        }, 6000);
+      }
+    }
+
+    function go(k) {
+      playing = false;
+      i = (k + S.length) % S.length;
+      render();
+    }
+
+    function toggle() {
+      playing = !playing;
+      render();
+    }
+
+    car.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") go(i + 1);
+      if (e.key === "ArrowLeft") go(i - 1);
+    });
+
+    var x = null;
+    car.addEventListener("touchstart", function (e) { x = e.touches[0].clientX; });
+    car.addEventListener("touchend", function (e) {
+      if (x === null) return;
+      var d = e.changedTouches[0].clientX - x;
+      if (Math.abs(d) > 50) go(d < 0 ? i + 1 : i - 1);
+      x = null;
+    });
+
+    render();
+  })();
+</script>
+
+<!-- Clientes que confían en nosotros -->
+<section class="clients" aria-labelledby="clients-title">
+  <div class="clients-glow" aria-hidden="true"></div>
+  <div class="clients-header">
+    <span class="badge"><span class="badge-dot"></span> Confianza comprobada</span>
+    <h2 id="clients-title">Clientes que confían en MobiLab</h2>
+    <p>Laboratorios e industria eligen nuestras mesas antivibratorias para lograr mediciones precisas y estables.</p>
+  </div>
+
+  <div class="marquee is-paused is-single-client" id="marquee">
+    <ul class="marquee-track">
+      <li>
+        <div class="logo-card">
+          <img src="{% static 'img/logo_tecservice.png' %}" alt="TECSERVICE - Laboratorio de Calibracion" class="logo-img" loading="lazy">
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

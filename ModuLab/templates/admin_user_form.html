@@ -1,0 +1,150 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li><a href="{% url 'custom_admin_users' %}">Usuarios</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">{% if is_edit %}{{ user_obj.username }}{% else %}Nuevo{% endif %}</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">
+            {% if is_edit %}Actualiza los datos, el rol o la contraseña de esta cuenta. Deja la contraseña vacía para conservarla.
+            {% else %}Crea una cuenta de cliente o de equipo. La contraseña es obligatoria para usuarios nuevos.{% endif %}
+        </p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'custom_admin_users' %}" class="btn btn-soft">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a usuarios
+        </a>
+        {% if is_edit and user_obj.id != request.user.id and not user_obj.is_superuser %}
+        <a href="{% url 'custom_admin_user_delete' user_obj.id %}" class="btn btn-danger-soft">
+            <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar
+        </a>
+        {% endif %}
+    </div>
+</header>
+
+<form method="post" novalidate autocomplete="off">
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="form-alert" role="alert">
+        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+        <div>
+            <strong>Revisa los campos marcados.</strong> Hay {{ form.errors|length }} campo{{ form.errors|length|pluralize }} con errores.
+            {{ form.non_field_errors }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="form-layout">
+        <div class="panel-card">
+            <section class="form-section" aria-labelledby="user-account-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="user-account-title"><i class="bi bi-person-vcard" aria-hidden="true"></i> Datos de la cuenta</h2>
+                    <p class="form-section-desc">Identidad del usuario y correo de contacto.</p>
+                </div>
+                <div class="form-grid">
+                    {% include 'admin/_field.html' with field=form.username %}
+                    {% include 'admin/_field.html' with field=form.email %}
+                    {% include 'admin/_field.html' with field=form.first_name %}
+                    {% include 'admin/_field.html' with field=form.last_name %}
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="user-pass-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="user-pass-title"><i class="bi bi-key" aria-hidden="true"></i> Contraseña</h2>
+                    <p class="form-section-desc">
+                        {% if is_edit %}Solo se cambia si escribes una nueva. Se aplica inmediatamente al guardar.{% else %}Elige una contraseña segura; el usuario podrá cambiarla más adelante.{% endif %}
+                    </p>
+                </div>
+                {% include 'admin/_field.html' with field=form.password span=True %}
+            </section>
+
+            <section class="form-section" aria-labelledby="user-perms-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="user-perms-title"><i class="bi bi-shield-lock" aria-hidden="true"></i> Permisos y estado</h2>
+                    <p class="form-section-desc">Controla si la cuenta puede iniciar sesión y si tiene acceso a este panel.</p>
+                </div>
+                <div class="form-grid">
+                    <div class="field col-span">
+                        <div class="switch-card">
+                            {{ form.is_active }}
+                            <div class="switch-text">
+                                <label class="switch-title" for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+                                <span class="switch-desc">Si lo desactivas, el usuario no podrá iniciar sesión.</span>
+                            </div>
+                        </div>
+                        {% if form.is_active.errors %}<span class="field-error" role="alert">{{ form.is_active.errors|join:" " }}</span>{% endif %}
+                    </div>
+                    <div class="field col-span">
+                        <div class="switch-card">
+                            {{ form.is_staff }}
+                            <div class="switch-text">
+                                <label class="switch-title" for="{{ form.is_staff.id_for_label }}">{{ form.is_staff.label }}</label>
+                                <span class="switch-desc">Puede entrar a este panel de administración con permisos de equipo.</span>
+                            </div>
+                        </div>
+                        {% if form.is_staff.errors %}<span class="field-error" role="alert">{{ form.is_staff.errors|join:" " }}</span>{% endif %}
+                    </div>
+                    <div class="field col-span">
+                        <div class="switch-card">
+                            {{ form.is_superuser }}
+                            <div class="switch-text">
+                                <label class="switch-title" for="{{ form.is_superuser.id_for_label }}">{{ form.is_superuser.label }}</label>
+                                <span class="switch-desc">Acceso total, incluido Django admin. Los superadministradores no se pueden eliminar desde el panel.</span>
+                            </div>
+                        </div>
+                        {% if form.is_superuser.errors %}<span class="field-error" role="alert">{{ form.is_superuser.errors|join:" " }}</span>{% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a href="{% url 'custom_admin_users' %}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-brand btn-lg">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    {% if is_edit %}Guardar cambios{% else %}Crear usuario{% endif %}
+                </button>
+            </div>
+        </div>
+
+        <aside class="aside-stack" aria-label="Resumen del usuario">
+            {% if is_edit %}
+            <section class="summary-card">
+                <h2 class="summary-title"><i class="bi bi-person-badge" aria-hidden="true"></i> Cuenta actual</h2>
+                <div class="summary-preview">
+                    <span class="avatar avatar-lg" aria-hidden="true">{{ user_obj.username|first|upper }}</span>
+                    <h3 class="summary-name">{{ user_obj.username }}{% if user_obj.id == request.user.id %} (tú){% endif %}</h3>
+                    <p class="summary-sub">{% if user_obj.is_superuser %}Superadministrador{% elif user_obj.is_staff %}Equipo{% else %}Cliente{% endif %}</p>
+                </div>
+                <ul class="summary-list">
+                    <li><span>Correo</span><strong>{{ user_obj.email|default:"—" }}</strong></li>
+                    <li><span>Registro</span><strong>{{ user_obj.date_joined|date:"d M Y" }}</strong></li>
+                    <li><span>Último acceso</span><strong>{% if user_obj.last_login %}{{ user_obj.last_login|date:"d M Y · H:i" }}{% else %}Nunca{% endif %}</strong></li>
+                    <li><span>Pedidos</span><strong>{{ user_obj.orders.count }}</strong></li>
+                </ul>
+            </section>
+            {% endif %}
+
+            <section class="summary-card">
+                <h2 class="summary-title"><i class="bi bi-info-circle" aria-hidden="true"></i> Roles disponibles</h2>
+                <ul class="summary-list" style="gap:0.75rem;">
+                    <li style="align-items:flex-start;"><span class="status-badge is-neutral" style="flex-shrink:0;"><i class="bi bi-person" aria-hidden="true"></i> Cliente</span><span style="font-size:0.8rem; color:var(--text-2); text-align:left;">Compra en la tienda y consulta sus pedidos.</span></li>
+                    <li style="align-items:flex-start;"><span class="status-badge is-info" style="flex-shrink:0;"><i class="bi bi-person-badge" aria-hidden="true"></i> Equipo</span><span style="font-size:0.8rem; color:var(--text-2); text-align:left;">Accede a este panel para gestionar la tienda.</span></li>
+                    <li style="align-items:flex-start;"><span class="status-badge is-violet" style="flex-shrink:0;"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Superadmin</span><span style="font-size:0.8rem; color:var(--text-2); text-align:left;">Control total, incluido Django admin y usuarios.</span></li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</form>
+{% endblock %}

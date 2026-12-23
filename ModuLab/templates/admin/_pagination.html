@@ -1,0 +1,43 @@
+{% load shop_extras %}
+<div class="table-footer">
+    <span class="results-info">
+        {% if page_obj.paginator.count %}
+            Mostrando <strong>{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong> de <strong>{{ page_obj.paginator.count }}</strong> {{ label }}
+        {% else %}
+            Sin resultados
+        {% endif %}
+    </span>
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Paginación de {{ label }}">
+        <ul class="pagination">
+            <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                {% if page_obj.has_previous %}
+                <a class="page-link" href="?{% query_replace page=page_obj.previous_page_number %}" aria-label="Página anterior">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                </a>
+                {% else %}
+                <span class="page-link" aria-hidden="true"><i class="bi bi-chevron-left"></i></span>
+                {% endif %}
+            </li>
+            {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+                {% elif num == 1 or num == page_obj.paginator.num_pages or num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+                <li class="page-item"><a class="page-link" href="?{% query_replace page=num %}" aria-label="Ir a la página {{ num }}">{{ num }}</a></li>
+                {% elif num == page_obj.number|add:"-3" or num == page_obj.number|add:"3" %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+            {% endfor %}
+            <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                {% if page_obj.has_next %}
+                <a class="page-link" href="?{% query_replace page=page_obj.next_page_number %}" aria-label="Página siguiente">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+                {% else %}
+                <span class="page-link" aria-hidden="true"><i class="bi bi-chevron-right"></i></span>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+</div>

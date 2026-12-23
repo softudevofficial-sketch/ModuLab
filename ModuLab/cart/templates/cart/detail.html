@@ -1,0 +1,454 @@
+{% extends "shop/base.html" %}
+{% load static humanize %}
+
+{% block title %}
+Tu Carrito de Compras | MyShop
+{% endblock %}
+
+{% block content %}
+<div class="cart-page-wrapper">
+  <div class="container py-5">
+    <!-- Header con progreso sutil -->
+    <div class="cart-header mb-5">
+      <h1 class="display-5 fw-bold text-dark">Tu Carrito</h1>
+      <div class="cart-steps d-none d-md-flex align-items-center gap-3 mt-3">
+        <span class="step active"><i class="bi bi-cart-check me-2"></i>Carrito</span>
+        <i class="bi bi-chevron-right text-muted small"></i>
+        <span class="step text-muted"><i class="bi bi-person me-2"></i>Datos</span>
+        <i class="bi bi-chevron-right text-muted small"></i>
+        <span class="step text-muted"><i class="bi bi-check-circle me-2"></i>Confirmación</span>
+      </div>
+    </div>
+
+    <div class="row g-4 cart-layout">
+      <!-- Lista de Productos -->
+      <div class="{% if cart %}col-lg-8{% else %}col-12{% endif %}">
+        <div class="cart-items-container">
+          {% for item in cart %}
+          {% with product=item.product %}
+          <div class="cart-item-card mb-3">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+              <div class="card-body p-0">
+                <div class="row g-0 align-items-center">
+                  <!-- Imagen -->
+                  <div class="col-3 col-md-2">
+                    <div class="item-img-wrapper">
+                      <a href="{{ product.get_absolute_url }}">
+                        <img
+                          src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}"
+                          alt="{{ product.name }}" class="img-fluid object-fit-cover">
+                      </a>
+                    </div>
+                  </div>
+
+                  <!-- Info Principal -->
+                  <div class="col-9 col-md-10">
+                    <div class="p-3 p-md-4">
+                      <div class="row g-3 align-items-center">
+                        <div class="col-12 col-md-5">
+                          <a href="{{ product.get_absolute_url }}" class="text-decoration-none">
+                            <h5 class="item-title mb-1 fw-bold text-dark">{{ product.name }}</h5>
+                          </a>
+                          <p class="text-muted small mb-0">{{ product.category.name }}</p>
+                          <div class="d-md-none mt-2">
+                            <span class="fw-bold text-success">{{ product.price_cop }}</span>
+                          </div>
+                        </div>
+
+                        <!-- Controles de Cantidad -->
+                        <div class="col-6 col-md-3">
+                          <form action="{% url 'cart:cart_add' product.id %}" method="post" class="quantity-form">
+                            {% csrf_token %}
+                            <div class="quantity-stepper-mini">
+                              <button type="button" class="stepper-btn-mini minus" data-id="{{ product.id }}"><i class="bi bi-dash"></i></button>
+                              <span class="stepper-value-mini" id="val-{{ product.id }}">{{ item.quantity }}</span>
+                              <button type="button" class="stepper-btn-mini plus" data-id="{{ product.id }}"><i class="bi bi-plus"></i></button>
+                              {{ item.update_quantity_form.quantity }}
+                              {{ item.update_quantity_form.override }}
+                              <button type="submit" class="btn-refresh-cart" title="Actualizar">
+                                <i class="bi bi-check2"></i>
+                              </button>
+                            </div>
+                          </form>
+                        </div>
+
+                        <!-- Total por Ítem -->
+                        <div class="col-4 col-md-3 text-end d-none d-md-block">
+                          <div class="item-price-info">
+                            <span class="text-muted d-block small">Subtotal</span>
+                            <span class="fw-bold fs-5 text-dark">{{ item.total_price_cop }}</span>
+                          </div>
+                        </div>
+
+                        <!-- Acciones -->
+                        <div class="col-2 col-md-1 text-end">
+                          <form action="{% url 'cart:cart_remove' product.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link text-danger p-0 border-0" title="Eliminar">
+                              <i class="bi bi-trash3 fs-5"></i>
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endwith %}
+          {% empty %}
+          <!-- Estado Vacío Premium -->
+          <div class="empty-cart-state text-center py-5">
+            <div class="empty-icon-wrapper mb-4">
+              <i class="bi bi-cart-x display-1 text-muted opacity-25"></i>
+            </div>
+            <h2 class="fw-bold mb-3">Tu carrito está esperando por ti</h2>
+            <p class="text-muted mb-4 px-3">Parece que aún no has añadido nada a tu selección. <br>¡Explora nuestra
+              colección y encuentra algo increíble!</p>
+            <a href="{% url 'shop:catalogo' %}" class="btn btn-dark btn-lg rounded-pill px-5 shadow-sm">
+              Explorar Catálogo <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Sumario de Compra -->
+      {% if cart|length > 0 %}
+      <div class="col-lg-4">
+        <div class="sticky-top" style="top: 100px; z-index: 10;">
+          <div class="card border-0 shadow rounded-4 overflow-hidden summary-card">
+            <div class="card-body p-4 p-md-5">
+              <h4 class="fw-bold mb-4 text-dark">Resumen de Compra</h4>
+
+              <div class="summary-details">
+                <div class="d-flex justify-content-between mb-3">
+                  <span class="text-muted">Subtotal ({{ cart|length }} {{"ítems"}})</span>
+                  <span class="fw-bold text-dark">{{ cart.get_total_price_cop }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                  <span class="text-muted">Envío</span>
+                  <span class="text-success small fw-bold">Calculado al checkout</span>
+                </div>
+
+                <hr class="my-4 opacity-10">
+
+                <div class="summary-total-box bg-light rounded-4 p-3 mb-4 border border-opacity-10 border-success">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold mb-0 text-dark">Total</span>
+                    <div class="text-end">
+                      <span class="h4 fw-bold mb-0 text-success d-block lh-1">{{ cart.get_total_price_cop }}</span>
+                      <small class="text-muted text-uppercase smaller fw-bold ls-1">COP</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CTA -->
+              <div class="gap-2 d-grid">
+                <a href="{% url 'orders:order_create' %}"
+                  class="btn btn-success rounded-pill py-2 fw-bold shadow-sm d-flex align-items-center justify-content-center">
+                  Proceder al pedido <i class="bi bi-arrow-right ms-2 small"></i>
+                </a>
+                <a href="{% url 'shop:catalogo' %}" class="btn btn-outline-dark btn-sm rounded-pill py-2 fw-bold">
+                  Seguir Comprando
+                </a>
+              </div>
+            </div>
+
+            <!-- Footer sutil del card -->
+            <div class="bg-light p-3 text-center">
+              <span class="smaller text-muted d-flex align-items-center justify-content-center gap-2">
+                <i class="bi bi-shield-lock-fill"></i> Compra 100% Segura
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  /* --- Estilos Modernos y Premium --- */
+  .cart-page-wrapper {
+    background-color: #fcfcfc;
+    min-height: 100vh;
+  }
+
+  .ls-1 {
+    letter-spacing: 1px;
+  }
+
+  .smaller {
+    font-size: 0.75rem;
+  }
+
+  /* Steps indicator */
+  .cart-steps .step {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .cart-steps .step.active {
+    color: #28a745;
+  }
+
+  /* Cart Item Card */
+  .cart-item-card {
+    transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+
+  .cart-item-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .cart-item-card .card {
+    transition: box-shadow 0.3s ease;
+  }
+
+  .cart-item-card:hover .card {
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.08) !important;
+  }
+
+  .item-img-wrapper {
+    aspect-ratio: 1/1;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .item-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s ease;
+  }
+
+  .cart-item-card:hover .item-img-wrapper img {
+    transform: scale(1.08);
+  }
+
+  .item-title {
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+  }
+
+  /* Quantity Widget Customization */
+  .quantity-widget select,
+  .quantity-widget input {
+    border-color: #eee;
+    background: #fdfdfd;
+    padding: 0.5rem 0.8rem;
+    font-weight: 600;
+    max-width: 80px;
+  }
+
+  .quantity-widget .btn {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  /* Summary Card Total Box */
+  .summary-total-box {
+    margin-top: 2rem;
+    transition: transform 0.3s ease;
+  }
+
+  .summary-total-box:hover {
+    transform: scale(1.02);
+  }
+
+  .summary-card hr {
+    margin: 1.5rem 0;
+  }
+
+  /* CTAs */
+  .btn-outline-dark.btn-lg {
+    border-width: 2px;
+    border-color: #222;
+    color: #222;
+  }
+
+  .btn-outline-dark.btn-lg:hover {
+    background: #222;
+    color: #fff;
+  }
+
+  /* Checkbox & Inputs improvements */
+  select:focus,
+  input:focus {
+    box-shadow: none !important;
+    border-color: #28a745 !important;
+  }
+
+  /* Dark Mode support */
+  .dark-mode .cart-page-wrapper {
+    background-color: #121212;
+  }
+
+  .dark-mode .card,
+  .dark-mode .summary-card,
+  .dark-mode .item-img-wrapper,
+  .dark-mode .bg-light {
+    background-color: #1e1e1e !important;
+  }
+
+  .dark-mode .text-dark,
+  .dark-mode .item-title,
+  .dark-mode h4,
+  .dark-mode h5,
+  .dark-mode .display-5 {
+    color: #e0e0e0 !important;
+  }
+
+  .dark-mode .text-muted {
+    color: #888 !important;
+  }
+
+  .dark-mode .quantity-widget select,
+  .dark-mode .quantity-widget input {
+    background: #2a2a2a !important;
+    border-color: #333 !important;
+    color: #fff !important;
+  }
+
+  .dark-mode hr {
+    border-color: #444;
+  }
+
+  /* Responsive refinements */
+  @media (max-width: 768px) {
+    .display-5 {
+      font-size: 2.2rem;
+      text-align: center;
+    }
+
+    .cart-header {
+      margin-bottom: 2rem !important;
+    }
+
+    .card-body {
+      padding: 0.5rem !important;
+    }
+
+    .btn-lg {
+      padding-top: 15px;
+      padding-bottom: 15px;
+    }
+  }
+
+  /* Mini Stepper for Cart */
+  .quantity-stepper-mini {
+    display: flex;
+    align-items: center;
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 2px;
+    border: 1px solid #eee;
+    width: fit-content;
+  }
+
+  .stepper-btn-mini {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+
+  .stepper-value-mini {
+    min-width: 30px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .btn-refresh-cart {
+    background: #111;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    margin-left: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-refresh-cart:hover {
+    background: #28a745;
+  }
+
+  .dark-mode .quantity-stepper-mini {
+    background: #2a2a2a;
+    border-color: #333;
+  }
+
+  .dark-mode .stepper-btn-mini {
+    background: #3a3a3a;
+    color: #fff;
+  }
+
+  .dark-mode .btn-refresh-cart {
+    background: #fff;
+    color: #111;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.quantity-stepper-mini').forEach(stepper => {
+      const btnMinus = stepper.querySelector('.minus');
+      const btnPlus = stepper.querySelector('.plus');
+      const valDisplay = stepper.querySelector('.stepper-value-mini');
+      const input = stepper.querySelector('.quantity-input');
+
+      if (btnMinus && btnPlus && valDisplay && input) {
+        const max = parseInt(input.getAttribute('max'));
+        const min = parseInt(input.getAttribute('min')) || 1;
+
+        btnMinus.addEventListener('click', () => {
+          let val = parseInt(valDisplay.textContent);
+          if (val > min) {
+            val--;
+            valDisplay.textContent = val;
+            input.value = val;
+            btnPlus.disabled = false;
+          }
+          if (val === min) btnMinus.disabled = true;
+        });
+
+        btnPlus.addEventListener('click', () => {
+          let val = parseInt(valDisplay.textContent);
+          if (val < max) {
+            val++;
+            valDisplay.textContent = val;
+            input.value = val;
+            btnMinus.disabled = false;
+          }
+          if (val === max) btnPlus.disabled = true;
+        });
+        
+        // Initial state
+        let val = parseInt(valDisplay.textContent);
+        if (val <= min) btnMinus.disabled = true;
+        if (val >= max) btnPlus.disabled = true;
+      }
+    });
+  });
+</script>
+{% endblock %}

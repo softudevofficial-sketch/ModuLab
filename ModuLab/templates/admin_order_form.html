@@ -1,0 +1,149 @@
+{% extends 'admin_base.html' %}
+{% load humanize %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li><a href="{% url 'custom_admin_orders' %}">Pedidos</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">{% if is_edit %}#ORD-{{ order_obj.id }}{% else %}Nuevo{% endif %}</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">
+            {% if is_edit %}Modifica los datos del cliente, el envío o el estado de pago del pedido.
+            {% else %}Registra un pedido manualmente (venta telefónica, presencial o por WhatsApp).{% endif %}
+        </p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'custom_admin_orders' %}" class="btn btn-soft">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a pedidos
+        </a>
+        {% if is_edit %}
+        <a href="{% url 'custom_admin_order_detail' order_obj.id %}" class="btn btn-soft">
+            <i class="bi bi-eye" aria-hidden="true"></i> Ver detalle
+        </a>
+        <a href="{% url 'custom_admin_order_delete' order_obj.id %}" class="btn btn-danger-soft">
+            <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar
+        </a>
+        {% endif %}
+    </div>
+</header>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="form-alert" role="alert">
+        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+        <div>
+            <strong>Revisa los campos marcados.</strong> Hay {{ form.errors|length }} campo{{ form.errors|length|pluralize }} con errores.
+            {{ form.non_field_errors }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="form-layout">
+        <div class="panel-card">
+            <section class="form-section" aria-labelledby="order-client-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="order-client-title"><i class="bi bi-person" aria-hidden="true"></i> Datos del cliente</h2>
+                    <p class="form-section-desc">Quién realizó el pedido. El correo se usa para enviar confirmaciones.</p>
+                </div>
+                <div class="form-grid">
+                    {% include 'admin/_field.html' with field=form.user span=True %}
+                    {% include 'admin/_field.html' with field=form.first_name %}
+                    {% include 'admin/_field.html' with field=form.last_name %}
+                    {% include 'admin/_field.html' with field=form.email span=True %}
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="order-ship-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="order-ship-title"><i class="bi bi-truck" aria-hidden="true"></i> Datos de envío</h2>
+                    <p class="form-section-desc">Dirección y contacto para la entrega del pedido.</p>
+                </div>
+                <div class="form-grid">
+                    {% include 'admin/_field.html' with field=form.address span=True %}
+                    {% include 'admin/_field.html' with field=form.city %}
+                    {% include 'admin/_field.html' with field=form.postal_code %}
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="order-pay-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="order-pay-title"><i class="bi bi-credit-card" aria-hidden="true"></i> Pago</h2>
+                    <p class="form-section-desc">Marca el pedido como pagado cuando confirmes el pago; los pagados suman a los ingresos del dashboard.</p>
+                </div>
+                <div class="form-grid">
+                    <div class="field col-span">
+                        <div class="switch-card">
+                            {{ form.paid }}
+                            <div class="switch-text">
+                                <label class="switch-title" for="{{ form.paid.id_for_label }}">{{ form.paid.label }}</label>
+                                <span class="switch-desc">{{ form.paid.help_text }}</span>
+                            </div>
+                        </div>
+                        {% if form.paid.errors %}<span class="field-error" role="alert">{{ form.paid.errors|join:" " }}</span>{% endif %}
+                    </div>
+
+                    <div class="field">
+                        <label class="form-label" for="{{ form.discount.id_for_label }}">Descuento aplicado (%)</label>
+                        <div class="input-group">
+                            <span class="input-group-text" aria-hidden="true"><i class="bi bi-percent"></i></span>
+                            {{ form.discount }}
+                        </div>
+                        <span class="field-help">{{ form.discount.help_text }}</span>
+                        {% if form.discount.errors %}<span class="field-error" role="alert">{{ form.discount.errors|join:" " }}</span>{% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a href="{% url 'custom_admin_orders' %}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-brand btn-lg">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    {% if is_edit %}Guardar cambios{% else %}Crear pedido{% endif %}
+                </button>
+            </div>
+        </div>
+
+        <aside class="aside-stack" aria-label="Resumen del pedido">
+            {% if is_edit %}
+            <section class="summary-card">
+                <h2 class="summary-title"><i class="bi bi-receipt" aria-hidden="true"></i> Resumen del pedido</h2>
+                <div class="summary-preview">
+                    <span class="code-pill" style="font-size:0.9rem;">#ORD-{{ order_obj.id }}</span>
+                    <h3 class="summary-name">${{ order_obj.get_total_cost|floatformat:0|intcomma }}</h3>
+                    <p class="summary-sub">{{ order_obj.created|date:"d M Y · H:i" }}</p>
+                </div>
+                <ul class="summary-list">
+                    <li><span>Productos</span><strong>{{ order_obj.items.count }} línea{{ order_obj.items.count|pluralize }}</strong></li>
+                    <li><span>Subtotal</span><strong>${{ order_obj.get_total_cost_before_discount|floatformat:0|intcomma }}</strong></li>
+                    {% if order_obj.discount %}
+                    <li><span>Descuento</span><strong>−${{ order_obj.get_discount|floatformat:0|intcomma }} ({{ order_obj.discount }}%)</strong></li>
+                    {% endif %}
+                    <li><span>Estado</span><strong>{% if order_obj.paid %}Pagado{% else %}Pendiente{% endif %}</strong></li>
+                </ul>
+                <p class="form-text" style="margin-top:0.9rem;">Los productos del pedido se gestionan desde la ficha del pedido y el flujo de la tienda.</p>
+            </section>
+            {% else %}
+            <section class="summary-card">
+                <h2 class="summary-title"><i class="bi bi-lightbulb" aria-hidden="true"></i> Antes de guardar</h2>
+                <ul class="summary-list" style="gap:0.7rem;">
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">Vincula el pedido a una cuenta si el cliente está registrado; si es invitado, déjalo vacío.</span></li>
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">Verifica el correo: se usa para las comunicaciones del pedido.</span></li>
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">El descuento se aplica sobre el subtotal de los productos (0–100%).</span></li>
+                </ul>
+            </section>
+            {% endif %}
+        </aside>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "inicio.html" %}
+{% block content %}
+<section class="banner">
+  <div class="slider">
+    <div class="slides">
+      <img src="{{ url_for('static', filename='img/producto1.jpg') }}" alt="Producto 1">
+      <img src="{{ url_for('static', filename='img/producto2.jpg') }}" alt="Producto 2">
+      <img src="{{ url_for('static', filename='img/producto3.jpg') }}" alt="Producto 3">
+    </div>
+  </div>
+</section>
+
+<section class="productos">
+  <h2>Productos Destacados</h2>
+  <div class="grid">
+    <div class="card">Producto A</div>
+    <div class="card">Producto B</div>
+    <div class="card">Producto C</div>
+  </div>
+</section>
+{% endblock %}

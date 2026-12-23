@@ -1,0 +1,407 @@
+{% extends "shop/base.html" %}
+{% load i18n %}
+{% load account socialaccount %}
+
+{% block title %}Iniciar Sesión | MyShop{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="auth-card-modern shadow-lg p-4 p-md-5">
+            <div class="text-center mb-5">
+                <h2 class="auth-title mb-2">¡Bienvenido de nuevo!</h2>
+                <p class="auth-subtitle">Ingresa tus credenciales para acceder a tu cuenta.</p>
+            </div>
+
+            <!-- BOTÓN DE GOOGLE -->
+            {% get_providers as socialaccount_providers %}
+            {% if socialaccount_providers %}
+            <div class="social-login-section mb-4">
+                {% for provider in socialaccount_providers %}
+                {% if provider.id == 'google' %}
+                <form action="{% provider_login_url provider.id process='login' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="google-auth-btn w-100" style="cursor: pointer;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px">
+                            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            <path fill="none" d="M0 0h48v48H0z"/>
+                        </svg>
+                        <span>Continuar con Google</span>
+                    </button>
+                </form>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="auth-divider-modern">
+                <span>o continúa con email</span>
+            </div>
+            {% else %}
+            <!-- Botón de respaldo -->
+            <div class="social-login-section mb-4">
+                <form action="/accounts/google/login/?process=login" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="google-auth-btn w-100" style="cursor: pointer;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="24px" height="24px">
+                            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                            <path fill="none" d="M0 0h48v48H0z"/>
+                        </svg>
+                        <span>Continuar con Google</span>
+                    </button>
+                </form>
+            </div>
+            <div class="auth-divider-modern">
+                <span>o continúa con email</span>
+            </div>
+            {% endif %}
+
+            <form class="auth-form-modern" method="POST" action="{% url 'account_login' %}">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger rounded-4 py-2 small mb-4">
+                    {% for error in form.non_field_errors %}
+                    {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="auth-field-group mb-3">
+                    <label for="id_login" class="auth-label">Usuario o Correo Electrónico</label>
+                    <div class="auth-input-wrapper">
+                        <span class="auth-input-icon"><i class="bi bi-person"></i></span>
+                        <input type="text" name="login" placeholder="Tu usuario o email" required id="id_login">
+                    </div>
+                </div>
+
+                <div class="auth-field-group mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label for="id_password" class="auth-label mb-0">Contraseña</label>
+                        <a class="auth-forgot-link" href="{% url 'account_reset_password' %}">¿La olvidaste?</a>
+                    </div>
+                    <div class="auth-input-wrapper">
+                        <span class="auth-input-icon"><i class="bi bi-lock"></i></span>
+                        <input type="password" name="password" placeholder="••••••••" required id="id_password">
+                        <button type="button" class="auth-eye-toggle" onclick="togglePassword()">
+                            <i class="bi bi-eye" id="eye-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check d-flex align-items-center gap-2">
+                        <input type="checkbox" name="remember" id="id_remember"
+                            class="form-check-input mt-0 custom-checkbox">
+                        <label class="form-check-label small auth-subtitle mb-0 pointer"
+                            for="id_remember">Recordarme</label>
+                    </div>
+                </div>
+
+                <button class="auth-submit-btn w-100" type="submit">
+                    Iniciar Sesión <i class="bi bi-arrow-right ms-2"></i>
+                </button>
+            </form>
+
+            <div class="text-center mt-5">
+                <p class="auth-footer-text">¿No tienes una cuenta? <a href="{{ signup_url }}"
+                        class="auth-signup-link">Regístrate aquí</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* 🎨 REFINED AUTH SYSTEM */
+    .auth-page-wrapper {
+        background-color: #fcfcfc;
+        transition: background-color 0.3s ease;
+    }
+
+    .auth-card-modern {
+        width: 100%;
+        max-width: 440px;
+        background-color: #ffffff;
+        border-radius: 30px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f0f0f0;
+    }
+
+    .auth-title {
+        color: #000000;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .auth-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #000;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+
+    /* Optimized Input Design */
+    .auth-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        background-color: #fff;
+        border-radius: 12px;
+        transition: all 0.2s ease;
+        border: 1px solid #e0e0e0;
+        overflow: hidden;
+    }
+
+    .auth-input-wrapper:focus-within {
+        border-color: #000;
+        box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .auth-input-icon {
+        padding-left: 15px;
+        color: #999;
+    }
+
+    .auth-input-wrapper input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        padding: 12px 15px;
+        font-weight: 400;
+        color: #000;
+        outline: none;
+    }
+
+    .auth-eye-toggle {
+        background: none;
+        border: none;
+        padding-right: 15px;
+        color: #999;
+        cursor: pointer;
+    }
+
+    /* Google Button Refined */
+    .google-auth-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        padding: 12px;
+        border-radius: 12px;
+        text-decoration: none !important;
+        font-weight: 600;
+        border: 1px solid #e0e0e0;
+        color: #333;
+        background: #fff;
+        transition: all 0.2s ease;
+    }
+
+    .google-auth-btn:hover {
+        background-color: #f9f9f9;
+        transform: translateY(-1px);
+    }
+
+    /* Divider */
+    .auth-divider-modern {
+        display: flex;
+        align-items: center;
+        text-align: center;
+        margin: 25px 0;
+        color: #999;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .auth-divider-modern::before,
+    .auth-divider-modern::after {
+        content: '';
+        flex: 1;
+        border-bottom: 1px solid #eee;
+    }
+
+    .auth-divider-modern span {
+        padding: 0 12px;
+    }
+
+    /* BLACK BUTTON */
+    .auth-submit-btn {
+        background-color: #000000;
+        color: #ffffff;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+    }
+
+    .auth-submit-btn:hover {
+        background-color: #222;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Links */
+    .auth-forgot-link,
+    .auth-signup-link {
+        color: #28a745;
+        font-weight: 600;
+        text-decoration: none !important;
+    }
+
+    .auth-forgot-link:hover,
+    .auth-signup-link:hover {
+        text-decoration: underline !important;
+    }
+
+    /* 🌑 DARK MODE ADAPTATION */
+    .dark-mode .auth-page-wrapper {
+        background-color: #121212;
+    }
+
+    .dark-mode .auth-card-modern {
+        background-color: #1a1a1a;
+        border-color: #333;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .dark-mode .auth-title {
+        color: #fff;
+    }
+
+    .dark-mode .auth-subtitle {
+        color: #999;
+    }
+
+    .dark-mode .auth-label {
+        color: #fff;
+    }
+
+    .dark-mode .auth-input-wrapper {
+        background-color: #ffffff;
+        border-color: #444;
+    }
+
+    .dark-mode .auth-input-wrapper:focus-within {
+        border-color: #fff;
+    }
+
+    .dark-mode .auth-input-wrapper input {
+        color: #000000;
+    }
+
+    .dark-mode .google-auth-btn {
+        background-color: #222;
+        border-color: #444;
+        color: #fff;
+    }
+
+    .dark-mode .google-auth-btn:hover {
+        background-color: #2a2a2a;
+    }
+
+    .dark-mode .auth-divider-modern::before,
+    .dark-mode .auth-divider-modern::after {
+        border-color: #333;
+    }
+
+    /* Ensure button stays black/dark in dark mode but with a subtle border or different hover */
+    .dark-mode .auth-submit-btn {
+        background-color: #ffffff;
+        color: #000000;
+    }
+
+    .dark-mode .auth-submit-btn:hover {
+        background-color: #eee;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .auth-page-wrapper .container {
+            padding-top: 2.5rem !important;
+            padding-bottom: 2.5rem !important;
+            min-height: auto !important;
+        }
+
+        .auth-card-modern {
+            max-width: 480px;
+            width: 100%;
+            padding: 35px 30px !important;
+            border-radius: 24px;
+            margin: 0 auto;
+        }
+
+        .auth-title {
+            font-size: 1.7rem;
+        }
+
+        .auth-subtitle {
+            font-size: 0.88rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .auth-page-wrapper .container {
+            padding-left: 14px !important;
+            padding-right: 14px !important;
+            padding-top: 1.5rem !important;
+            padding-bottom: 2rem !important;
+        }
+
+        .auth-card-modern {
+            max-width: 100%;
+            padding: 28px 18px !important;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+        }
+
+        .auth-title {
+            font-size: 1.45rem;
+        }
+
+        .auth-input-wrapper input {
+            padding: 11px 12px;
+            font-size: 0.95rem;
+        }
+
+        .google-auth-btn {
+            padding: 11px 14px;
+            font-size: 0.92rem;
+        }
+
+        .auth-submit-btn {
+            padding: 12px;
+            font-size: 0.95rem;
+        }
+    }
+</style>
+
+<script>
+    function togglePassword() {
+        const passwordInput = document.getElementById('id_password');
+        const eyeIcon = document.getElementById('eye-icon');
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            eyeIcon.classList.replace('bi-eye', 'bi-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            eyeIcon.classList.replace('bi-eye-slash', 'bi-eye');
+        }
+    }
+</script>
+{% endblock %}

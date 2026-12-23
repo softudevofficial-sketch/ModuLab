@@ -1,0 +1,180 @@
+{% extends 'admin_base.html' %}
+{% load humanize %}
+
+{% block title %}Pedido #ORD-{{ order.id }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini no-print">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li><a href="{% url 'custom_admin_orders' %}">Pedidos</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">#ORD-{{ order.id }}</li>
+            </ol>
+        </nav>
+        <h1 class="page-title" style="display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem;">
+            Pedido <span class="code-pill" style="font-size:0.6em;">#ORD-{{ order.id }}</span>
+            {% if order.paid %}
+            <span class="status-badge is-success" style="font-size:0.78rem; padding:0.32rem 0.7rem;"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Pagado</span>
+            {% else %}
+            <span class="status-badge is-warning" style="font-size:0.78rem; padding:0.32rem 0.7rem;"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pendiente de pago</span>
+            {% endif %}
+        </h1>
+        <p class="page-subtitle">
+            Creado el {{ order.created|date:"d \d\e F \d\e Y \a \l\a\s H:i" }} · Última actualización {{ order.updated|date:"d M Y · H:i" }}
+        </p>
+    </div>
+    <div class="page-actions no-print">
+        <a href="{% url 'custom_admin_orders' %}" class="btn btn-soft">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver
+        </a>
+        <button type="button" class="btn btn-soft" onclick="window.print()">
+            <i class="bi bi-printer" aria-hidden="true"></i> Imprimir
+        </button>
+        <a href="{% url 'orders:admin_order_pdf' order.id %}" class="btn btn-soft" target="_blank" rel="noopener">
+            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> PDF
+        </a>
+        <a href="{% url 'custom_admin_order_edit' order.id %}" class="btn btn-brand">
+            <i class="bi bi-pencil" aria-hidden="true"></i> Editar pedido
+        </a>
+        <a href="{% url 'custom_admin_order_delete' order.id %}" class="btn btn-danger-soft" title="Eliminar pedido">
+            <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar
+        </a>
+    </div>
+</header>
+
+<div class="form-layout">
+    <section class="panel-card" aria-labelledby="order-items-title">
+        <div class="panel-head">
+            <div>
+                <h2 class="panel-title" id="order-items-title">
+                    <i class="bi bi-box-seam" aria-hidden="true"></i> Productos del pedido
+                </h2>
+                <p class="panel-desc">{{ order.items.count }} línea{{ order.items.count|pluralize }} en total.</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="ui-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Producto</th>
+                        <th scope="col" class="text-end">Precio ud.</th>
+                        <th scope="col" class="text-center">Cantidad</th>
+                        <th scope="col" class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td data-label="Producto">
+                            <div class="cell-main">
+                                {% if item.product.image %}
+                                <img class="thumb-xs" src="{{ item.product.image.url }}" alt="" loading="lazy">
+                                {% else %}
+                                <span class="thumb-xs thumb-placeholder" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                                {% endif %}
+                                <div class="cell-info">
+                                    <a class="cell-title" href="{% url 'custom_admin_product_edit' item.product.id %}" title="Editar producto">{{ item.product.name }}</a>
+                                    <span class="cell-sub">{{ item.product.category.name|default:"Sin categoría" }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="Precio ud." class="text-end">${{ item.price|floatformat:0|intcomma }}</td>
+                        <td data-label="Cantidad" class="text-center"><span class="status-badge">{{ item.quantity }}</span></td>
+                        <td data-label="Subtotal" class="text-end"><strong class="cell-title">${{ item.get_cost|floatformat:0|intcomma }}</strong></td>
+                    </tr>
+                    {% empty %}
+                    <tr class="row-empty">
+                        <td colspan="4" class="cell-empty">
+                            <div class="empty-state">
+                                <span class="empty-icon" aria-hidden="true"><i class="bi bi-box"></i></span>
+                                <h3 class="empty-title">Este pedido no tiene productos</h3>
+                                <p class="empty-text">Edita el pedido o elimínalo si se creó por error.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                {% if order.items.count %}
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end" style="color:var(--muted); font-weight:600;">Subtotal</td>
+                        <td class="text-end" style="font-weight:600;">${{ order.get_total_cost_before_discount|floatformat:0|intcomma }}</td>
+                    </tr>
+                    {% if order.discount %}
+                    <tr>
+                        <td colspan="3" class="text-end" style="color:var(--muted); font-weight:600;">Descuento ({{ order.discount }}%)</td>
+                        <td class="text-end" style="color:var(--danger); font-weight:600;">−${{ order.get_discount|floatformat:0|intcomma }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td colspan="3" class="text-end" style="color:var(--text); font-weight:700;">Total del pedido</td>
+                        <td class="text-end"><span class="stat-value" style="font-size:1.15rem; margin:0;">${{ order.get_total_cost|floatformat:0|intcomma }}</span></td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+    </section>
+
+    <aside class="aside-stack" aria-label="Información del pedido">
+        <section class="summary-card">
+            <h2 class="summary-title"><i class="bi bi-person" aria-hidden="true"></i> Cliente</h2>
+            <ul class="summary-list">
+                <li><span>Nombre</span><strong>{{ order.first_name }} {{ order.last_name }}</strong></li>
+                <li><span>Correo</span><strong><a href="mailto:{{ order.email }}" style="color:var(--brand-deep);">{{ order.email }}</a></strong></li>
+                <li><span>Cuenta</span><strong>{% if order.user %}{{ order.user.username }}{% else %}Invitado{% endif %}</strong></li>
+            </ul>
+        </section>
+
+        <section class="summary-card">
+            <h2 class="summary-title"><i class="bi bi-truck" aria-hidden="true"></i> Datos de envío</h2>
+            <ul class="summary-list">
+                <li><span>Dirección</span><strong>{{ order.address }}</strong></li>
+                <li><span>Ciudad</span><strong>{{ order.city }}</strong></li>
+                <li><span>CP / Celular</span><strong>{{ order.postal_code }}</strong></li>
+            </ul>
+        </section>
+
+        <section class="summary-card">
+            <h2 class="summary-title"><i class="bi bi-credit-card" aria-hidden="true"></i> Pago y urgencia</h2>
+            <ul class="summary-list">
+                <li>
+                    <span>Estado</span>
+                    <strong>
+                        {% if order.paid %}
+                        <span class="status-badge is-success"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Pagado</span>
+                        {% else %}
+                        <span class="status-badge is-warning"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Pendiente</span>
+                        {% endif %}
+                    </strong>
+                </li>
+                <li>
+                    <span>Urgencia</span>
+                    <strong>
+                        {% if order.paid %}
+                        <span class="status-badge is-neutral">Al día</span>
+                        {% elif order.urgency.color == 'danger' %}
+                        <span class="status-badge is-danger">{{ order.urgency.label }}</span>
+                        {% elif order.urgency.color == 'warning' %}
+                        <span class="status-badge is-warning">{{ order.urgency.label }}</span>
+                        {% else %}
+                        <span class="status-badge is-success">{{ order.urgency.label }}</span>
+                        {% endif %}
+                    </strong>
+                </li>
+                <li><span>Descuento</span><strong>{% if order.discount %}{{ order.discount }}%{% else %}Sin descuento{% endif %}</strong></li>
+                {% if order.wompi_id %}
+                <li><span>Wompi</span><strong>{{ order.wompi_id }}</strong></li>
+                {% endif %}
+                {% if order.wompi_reference %}
+                <li><span>Referencia</span><strong>{{ order.wompi_reference }}</strong></li>
+                {% endif %}
+            </ul>
+        </section>
+    </aside>
+</div>
+{% endblock %}

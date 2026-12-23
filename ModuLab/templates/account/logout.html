@@ -1,0 +1,75 @@
+{% extends "shop/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Cerrar Sesión" %} | MyShop{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card border-0 shadow-lg rounded-5 overflow-hidden auth-card text-center">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="mb-4">
+                            <div class="icon-box bg-light text-dark rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                                style="width: 80px; height: 80px;">
+                                <i class="bi bi-box-arrow-right display-5"></i>
+                            </div>
+                            <h2 class="fw-bold text-dark">{% trans "¿Cerrar sesión?" %}</h2>
+                            <p class="text-muted small">{% trans "¿Estás seguro de que deseas salir de tu cuenta?" %}
+                            </p>
+                        </div>
+
+                        <form method="post" action="{% url 'account_logout' %}">
+                            {% csrf_token %}
+                            {% if redirect_field_value %}
+                            <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+                            {% endif %}
+
+                            <button class="btn btn-dark w-100 rounded-pill py-3 fw-bold shadow-sm mb-3" type="submit">
+                                {% trans "Sí, cerrar sesión" %}
+                            </button>
+                            <a href="/" class="btn btn-light w-100 rounded-pill py-3 fw-bold border">
+                                {% trans "No, seguir comprando" %}
+                            </a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-wrapper {
+        background-color: #fcfcfc;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+    }
+
+    .auth-card {
+        transition: transform 0.3s ease;
+    }
+
+    .dark-mode .auth-wrapper {
+        background-color: #121212;
+    }
+
+    .dark-mode .auth-card {
+        background-color: #1e1e1e !important;
+        border-color: #333 !important;
+    }
+
+    .dark-mode .text-dark {
+        color: #eee !important;
+    }
+
+    .dark-mode .btn-light,
+    .dark-mode .bg-light {
+        background-color: #2a2a2a !important;
+        border-color: #444 !important;
+        color: #fff !important;
+    }
+</style>
+{% endblock %}

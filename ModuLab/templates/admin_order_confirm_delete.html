@@ -1,0 +1,50 @@
+{% extends 'admin_base.html' %}
+{% load humanize %}
+
+{% block title %}Eliminar pedido #ORD-{{ order_obj.id }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li><a href="{% url 'custom_admin_orders' %}">Pedidos</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">Eliminar #ORD-{{ order_obj.id }}</li>
+            </ol>
+        </nav>
+    </div>
+</header>
+
+<div class="confirm-wrap">
+    <section class="confirm-card" aria-labelledby="confirm-title">
+        <span class="confirm-icon" aria-hidden="true"><i class="bi bi-trash3"></i></span>
+        <h1 class="confirm-title" id="confirm-title">¿Eliminar el pedido #ORD-{{ order_obj.id }}?</h1>
+        <p class="confirm-text">
+            Pedido de <strong>{{ order_obj.first_name }} {{ order_obj.last_name }}</strong>
+            por <strong>${{ items_total|floatformat:0|intcomma }}</strong>
+            ({{ items_count }} línea{{ items_count|pluralize }} de producto).
+            Esta acción no se puede deshacer y desaparecerá del historial.
+        </p>
+
+        <div class="confirm-note" role="note">
+            <i class="bi bi-box-arrow-in-down" aria-hidden="true"></i>
+            <span>El stock de los productos de este pedido se devolverá automáticamente al inventario.</span>
+        </div>
+
+        <div class="confirm-actions">
+            <a href="{% url 'custom_admin_orders' %}" class="btn btn-soft btn-lg">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Cancelar
+            </a>
+            <form method="post" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-lg w-100">
+                    <i class="bi bi-trash3" aria-hidden="true"></i> Sí, eliminar pedido
+                </button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

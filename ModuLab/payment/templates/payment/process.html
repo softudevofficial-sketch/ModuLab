@@ -1,0 +1,120 @@
+{% extends "shop/base.html" %}
+{% load static humanize %}
+
+{% block title %}Pagar pedido #ORD-{{ order.id }} | MobiLab{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/Pago.css' %}?v=1">
+
+<section class="pago-page">
+    <header class="pago-head">
+        <span class="pago-eyebrow"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i> Pago seguro</span>
+        <h1 class="pago-title">Finaliza tu pedido</h1>
+        <p class="pago-sub">Revisa los productos de tu pedido y paga en línea con Wompi: tarjetas débito y crédito, PSE, Nequi y Bancolombia.</p>
+    </header>
+
+    <div class="pago-grid">
+        <section class="pago-card" aria-labelledby="pago-resumen-productos">
+            <h2 class="pago-card-title" id="pago-resumen-productos"><i class="bi bi-bag" aria-hidden="true"></i> Productos del pedido</h2>
+
+            <ul class="pago-items">
+                {% for item in order.items.all %}
+                <li class="pago-item">
+                    <div class="pago-item-media">
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                        {% else %}
+                        <i class="bi bi-box-seam" aria-hidden="true"></i>
+                        {% endif %}
+                    </div>
+                    <div class="pago-item-info">
+                        <span class="pago-item-name">{{ item.product.name }}</span>
+                        <span class="pago-item-meta">{{ item.quantity }} unidad{{ item.quantity|pluralize:"es" }} × ${{ item.price|floatformat:0|intcomma }}</span>
+                    </div>
+                    <span class="pago-item-total">${{ item.get_cost|floatformat:0|intcomma }}</span>
+                </li>
+                {% empty %}
+                <li class="pago-item">
+                    <div class="pago-item-info"><span class="pago-item-name">Este pedido no tiene productos registrados.</span></div>
+                </li>
+                {% endfor %}
+            </ul>
+
+            <div class="pago-totals">
+                <div class="pago-row">
+                    <span>Subtotal</span>
+                    <span>${{ order.get_total_cost_before_discount|floatformat:0|intcomma }}</span>
+                </div>
+                {% if order.discount %}
+                <div class="pago-row pago-row-discount">
+                    <span>Descuento ({{ order.discount }}%)</span>
+                    <span>− ${{ order.get_discount|floatformat:0|intcomma }}</span>
+                </div>
+                {% endif %}
+                <div class="pago-row pago-row-total">
+                    <span>Total del pedido</span>
+                    <span><strong>${{ order.get_total_cost|floatformat:0|intcomma }}</strong> <small>COP</small></span>
+                </div>
+            </div>
+
+            <a href="{% url 'orders:order_created' %}" class="pago-link">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a los datos del pedido
+            </a>
+        </section>
+
+        <aside class="pago-card" aria-labelledby="pago-resumen-pago">
+            <h2 class="pago-card-title" id="pago-resumen-pago"><i class="bi bi-credit-card-2-front" aria-hidden="true"></i> Resumen del pago</h2>
+
+            <div class="pago-meta">
+                <span><i class="bi bi-receipt" aria-hidden="true"></i> Pedido <strong>#ORD-{{ order.id }}</strong></span>
+                <span><i class="bi bi-person" aria-hidden="true"></i> {{ order.first_name }} {{ order.last_name }}</span>
+                <span><i class="bi bi-envelope" aria-hidden="true"></i> {{ order.email }}</span>
+            </div>
+
+            <div class="pago-due">
+                <span>Total a pagar</span>
+                <strong>${{ order.get_total_cost|floatformat:0|intcomma }}</strong>
+            </div>
+
+            {% if error %}
+            <div class="pago-alert is-danger" role="alert">
+                <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            {% if order.paid %}
+            <div class="pago-alert is-success" role="status">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                <span>Este pedido ya está pagado. ¡Gracias por tu compra!</span>
+            </div>
+            <a href="{% url 'shop:catalogo' %}" class="pago-btn">
+                <i class="bi bi-shop" aria-hidden="true"></i> Seguir comprando
+            </a>
+            {% elif not wompi_configured %}
+            <div class="pago-alert is-warning" role="alert">
+                <i class="bi bi-tools" aria-hidden="true"></i>
+                <span>El pago en línea no está disponible en este momento. Contáctanos para completar tu compra.</span>
+            </div>
+            <a href="{% url 'orders:order_created' %}" class="pago-btn">
+                <i class="bi bi-whatsapp" aria-hidden="true"></i> Ver opciones de pago
+            </a>
+            {% else %}
+            <form action="{% url 'payment:process' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="pago-btn">
+                    <i class="bi bi-credit-card-2-front-fill" aria-hidden="true"></i> Pagar con Wompi
+                </button>
+            </form>
+            <p class="pago-note">Te llevaremos al Checkout Web seguro de Wompi. El monto y la referencia van firmados para evitar alteraciones.</p>
+            {% endif %}
+
+            <ul class="pago-features">
+                <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Tarjetas débito y crédito, PSE, Nequi y Bancolombia</li>
+                <li><i class="bi bi-shield-check" aria-hidden="true"></i> Procesado por Wompi (Bancolombia)</li>
+                <li><i class="bi bi-envelope-check" aria-hidden="true"></i> Recibirás la confirmación y factura por correo</li>
+            </ul>
+        </aside>
+    </div>
+</section>
+{% endblock %}

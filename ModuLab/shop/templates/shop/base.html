@@ -1,0 +1,502 @@
+{% load static i18n %}
+{% load account socialaccount %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <script>
+    if (localStorage.getItem("theme") === "dark") {
+      document.documentElement.classList.add("dark-mode");
+    }
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <meta charset="utf-8" />
+  <title>{% block title %}MyShop{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="{% static 'css/fonts.css' %}?v=1" rel="stylesheet">
+  <link href="{% static 'css/base.css' %}?v=41" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/Catalogo.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/CatalogoV2.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/NaturalFit.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/DesayunosSorpresas.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/LocionesyColonias.css' %}?v=3">
+  <link rel="stylesheet" href="{% static 'css/PotenciadoresSexuales.css' %}?v=2">
+</head>
+
+<!-- Clase dinámica para detectar la página -->
+
+<body class="{% block body_class %}{% endblock %}">
+
+  <!-- Mensajes de Django -->
+  {% if messages %}
+  <div class="toast-container position-fixed bottom-0 end-0 p-4" style="z-index: 1100;">
+    {% for message in messages %}
+    <div class="toast show align-items-center border-0 shadow-lg mb-2" role="alert" aria-live="assertive" aria-atomic="true" id="toast-{{ forloop.counter }}">
+      <div class="d-flex">
+        <div class="toast-body d-flex align-items-center gap-2">
+          <i class="bi bi-check-circle-fill fs-5"></i>
+          {{ message }}
+        </div>
+        <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+    <script>
+      setTimeout(function() {
+        var toastElement = document.getElementById('toast-{{ forloop.counter }}');
+        if (toastElement) {
+          var toast = new bootstrap.Toast(toastElement);
+          toast.hide();
+        }
+      }, 4000);
+    </script>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+
+  <!-- Navbar -->
+  <nav>
+    <div class="nav-inner container">
+      <div class="menu-logo">
+        <button type="button" class="icono-menu-btn" aria-label="Abrir menú principal">
+          <i class="bi bi-list icono-menu"></i>
+        </button>
+        <div class="logo"><a href="/">MobiLab<span class="logo-accent">.</span></a></div>
+        <a href="{% url 'cart:cart_detail' %}" class="cart position-relative" aria-label="Carrito de compras">
+          <i class="bi bi-cart"></i>
+          {% with total_items=cart|length %}
+          {% if total_items > 0 %}
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-circle bg-danger cart-count-badge">
+            {{ total_items }}
+          </span>
+          {% endif %}
+          {% endwith %}
+        </a>
+      </div>
+
+      <div class="links">
+        <a href="/" class="nav-link-pill {% if request.path == '/' %}active{% endif %}">Inicio</a>
+        <a href="{% url 'shop:catalogo' %}" class="nav-link-pill {% if '/catalogo' in request.path %}active{% endif %}">Modelos</a>
+        <a href="{% url 'shop:contact' %}" class="nav-link-pill {% if '/contacto' in request.path %}active{% endif %}">Contacto</a>
+        <a href="{% url 'cart:cart_detail' %}" class="nav-icon-btn position-relative {% if '/cart' in request.path %}active{% endif %}" aria-label="Carrito de compras" title="Carrito">
+          <i class="bi bi-cart"></i>
+          {% with total_items=cart|length %}
+          {% if total_items > 0 %}
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-circle bg-danger cart-count-badge">
+            {{ total_items }}
+          </span>
+          {% endif %}
+          {% endwith %}
+        </a>
+
+        {% if request.user.is_authenticated %}
+        <div class="dropdown">
+          <a href="#" class="dropdown-toggle no-caret text-decoration-none d-flex align-items-center"
+            data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
+            {% if request.user.socialaccount_set.all.0.get_avatar_url %}
+            <div class="user-avatar-wrapper shadow-sm">
+              <img src="{{ request.user.socialaccount_set.all.0.get_avatar_url }}" alt="Profile" class="user-avatar-img">
+            </div>
+            {% else %}
+            <i class="bi bi-person-circle fs-4"></i>
+            {% endif %}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end custom-user-dropdown border-0 shadow-lg p-0 overflow-hidden">
+            <li class="dropdown-header-modern">
+              <h6 class="mb-1 dropdown-title-modern fw-bold">
+                {{ auth_display_name }}
+              </h6>
+              <small class="text-user-email-small">{{ request.user.email }}</small>
+            </li>
+            <li>
+              <hr class="dropdown-divider my-0 opacity-10">
+            </li>
+            <li class="p-2">
+              <a class="dropdown-item modern-item rounded-3 mb-1" href="{% url 'orders:user_profile' %}">
+                <i class="bi bi-person me-3"></i> Mi Perfil
+              </a>
+              <a class="dropdown-item modern-item rounded-3 mb-1" href="{% url 'orders:order_list' %}">
+                <i class="bi bi-box-seam me-3"></i> Mis Pedidos
+              </a>
+              {% if request.user.is_staff %}
+              <a class="dropdown-item modern-item rounded-3 mb-1" href="{% url 'admin:index' %}">
+                <i class="bi bi-gear me-3"></i> Configuración
+              </a>
+              {% endif %}
+              <a class="dropdown-item modern-item logout-item rounded-3" href="{% url 'account_logout' %}">
+                <i class="bi bi-box-arrow-right me-3"></i> Cerrar Sesión
+              </a>
+            </li>
+          </ul>
+        </div>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="nav-icon-btn" title="Iniciar sesión" aria-label="Iniciar sesión">
+          <i class="bi bi-person"></i>
+        </a>
+        {% endif %}
+
+        <button type="button" class="mode-toggle" id="modeToggle" title="Cambiar tema" aria-label="Cambiar entre tema claro y oscuro">
+          <i class="bi bi-sun"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- OVERLAY -->
+  <div class="menu-overlay" id="menuOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-handle"></div>
+    <div class="sidebar-header">
+      <h3>Menú Principal</h3>
+      <!-- Optional: keep close button if user wants, but bottom sheets usually close by tapping outside or dragging down. 
+           We'll keep it for accessibility but style it discreetly or user can click overlay. -->
+    </div>
+
+    <div class="sidebar-links">
+      <a href="/" class="sidebar-item {% if request.path == '/' %}active{% endif %}">
+        <i class="bi bi-house-door"></i> <span>Inicio</span>
+      </a>
+      <a href="{% url 'shop:catalogo' %}" class="sidebar-item {% if '/catalogo' in request.path %}active{% endif %}">
+        <i class="bi bi-shop"></i> <span>Catálogo</span>
+      </a>
+      <a href="{% url 'cart:cart_detail' %}" class="sidebar-item {% if '/cart' in request.path %}active{% endif %}">
+        <i class="bi bi-cart"></i> <span>Carrito</span>
+        {% with total_items=cart|length %}
+        {% if total_items > 0 %}
+        <span class="badge bg-danger ms-auto">{{ total_items }}</span>
+        {% endif %}
+        {% endwith %}
+      </a>
+      <a href="{% url 'shop:contact' %}" class="sidebar-item {% if '/contacto' in request.path %}active{% endif %}">
+        <i class="bi bi-envelope"></i> <span>Contacto</span>
+      </a>
+      {% if request.user.is_authenticated %}
+      <a href="{% url 'orders:order_list' %}"
+        class="sidebar-item {% if '/orders/list' in request.path %}active{% endif %}">
+        {% if request.user.socialaccount_set.all.0.get_avatar_url %}
+        <img src="{{ request.user.socialaccount_set.all.0.get_avatar_url }}" alt="Profile" class="sidebar-user-avatar">
+        {% else %}
+        <i class="bi bi-box-seam"></i>
+        {% endif %}
+        <span>Mis Pedidos</span>
+      </a>
+      {% if request.user.is_staff %}
+      <a href="{% url 'admin:index' %}" class="sidebar-item">
+        <i class="bi bi-gear"></i> <span>Configuración</span>
+      </a>
+      {% endif %}
+      <a href="{% url 'account_logout' %}" class="sidebar-item text-danger">
+        <i class="bi bi-box-arrow-right"></i> <span>Cerrar Sesión</span>
+      </a>
+      {% else %}
+      <a href="{% url 'account_login' %}" class="sidebar-item">
+        <i class="bi bi-box-arrow-in-right"></i> <span>Iniciar Sesión</span>
+      </a>
+      <a href="{% url 'account_signup' %}" class="sidebar-item">
+        <i class="bi bi-person-plus"></i> <span>Registrarse</span>
+      </a>
+      {% endif %}
+      <a href="#" class="sidebar-item" id="sidebarModeToggle">
+        <i class="bi bi-sun"></i> <span>Tema</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO -->
+  <main id="content" class="container">
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  <!-- FOOTER FINTECH -->
+  <footer class="fintech-footer">
+    <div class="fintech-footer-glow" aria-hidden="true"></div>
+    <div class="fintech-footer-inner container">
+      <div class="fintech-footer-grid">
+        <div class="fintech-footer-brand">
+          <div class="fintech-brand-header">
+            <a href="/" class="fintech-logo">MobiLab<span class="fintech-logo-dot">.</span></a>
+            <span class="fintech-status-pill">
+              <span class="fintech-status-dot"></span>
+              Operativo
+            </span>
+          </div>
+          <p class="fintech-brand-desc">
+            Ingeniería de precisión y mobiliario técnico diseñado para laboratorios de alto desempeño.
+          </p>
+          <div class="fintech-trust-row">
+            <span class="fintech-badge"><i class="bi bi-shield-check"></i> SSL 256-bit</span>
+            <span class="fintech-badge"><i class="bi bi-cpu"></i> Precisión ISO</span>
+          </div>
+        </div>
+
+        <div class="fintech-footer-col">
+          <h4 class="fintech-col-title">Plataforma</h4>
+          <ul class="fintech-links">
+            <li><a href="/">Inicio <i class="bi bi-arrow-up-right"></i></a></li>
+            <li><a href="{% url 'shop:catalogo' %}">Catálogo <i class="bi bi-arrow-up-right"></i></a></li>
+            <li><a href="{% url 'cart:cart_detail' %}">Carrito <i class="bi bi-arrow-up-right"></i></a></li>
+            <li><a href="{% url 'shop:contact' %}">Contacto <i class="bi bi-arrow-up-right"></i></a></li>
+          </ul>
+        </div>
+
+        <div class="fintech-footer-col">
+          <h4 class="fintech-col-title">Contacto</h4>
+          <ul class="fintech-contact-list">
+            <li>
+              <span class="fintech-icon-box"><i class="bi bi-geo-alt"></i></span>
+              <span>Calle 123 #45-67, Cali, Colombia</span>
+            </li>
+            <li>
+              <a href="tel:+573001234567" class="fintech-contact-link">
+                <span class="fintech-icon-box"><i class="bi bi-telephone"></i></span>
+                <span>+57 300 123 4567</span>
+              </a>
+            </li>
+            <li>
+              <a href="mailto:contacto@myshop.com" class="fintech-contact-link">
+                <span class="fintech-icon-box"><i class="bi bi-envelope"></i></span>
+                <span>contacto@myshop.com</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="fintech-footer-col">
+          <h4 class="fintech-col-title">Infraestructura</h4>
+          <div class="fintech-metrics-card">
+            <div class="fintech-metric-item">
+              <span class="fintech-metric-label">Soporte Técnico</span>
+              <span class="fintech-metric-value">Lun – Sáb · 8:00–18:00</span>
+            </div>
+            <div class="fintech-metric-divider"></div>
+            <div class="fintech-metric-item">
+              <span class="fintech-metric-label">Cobertura</span>
+              <span class="fintech-metric-value">Envíos a toda Colombia</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fintech-footer-bottom">
+        <p class="fintech-copy">&copy; {% now "Y" %} MyShop. Todos los derechos reservados.</p>
+        <div class="fintech-bottom-meta">
+          <span>Pagos verificados</span>
+          <span class="fintech-sep">&middot;</span>
+          <span>Cali, Colombia</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Volver arriba" title="Volver arriba">
+    <i class="bi bi-arrow-up"></i>
+  </button>
+
+  <!-- JS -->
+  <script>
+    const toggleBtn = document.getElementById("modeToggle");
+    const sidebarToggleBtn = document.getElementById("sidebarModeToggle");
+    const body = document.body;
+    const rootEl = document.documentElement;
+    const searchOption = document.querySelector(".search-option");
+
+    function updateIcons(isDark) {
+      const iconHtml = isDark ? '<i class="bi bi-moon"></i>' : '<i class="bi bi-sun"></i>';
+
+      if (toggleBtn) {
+        toggleBtn.innerHTML = iconHtml;
+      }
+
+      if (sidebarToggleBtn) {
+        const icon = sidebarToggleBtn.querySelector('i');
+        const textSpan = sidebarToggleBtn.querySelector('span');
+        if (icon) {
+          icon.className = isDark ? 'bi bi-moon' : 'bi bi-sun';
+        }
+        if (textSpan) {
+          textSpan.textContent = isDark ? 'Modo Oscuro' : 'Modo Claro';
+        }
+      }
+    }
+
+    // Dark mode init (sync html + body without flash)
+    if (localStorage.getItem("theme") === "dark") {
+      rootEl.classList.add("dark-mode");
+      body.classList.add("dark-mode");
+      updateIcons(true);
+    } else {
+      rootEl.classList.remove("dark-mode");
+      updateIcons(false);
+    }
+
+    function toggleTheme(e) {
+      if (e) e.preventDefault();
+      const isDark = !body.classList.contains("dark-mode");
+      body.classList.toggle("dark-mode", isDark);
+      rootEl.classList.toggle("dark-mode", isDark);
+      updateIcons(isDark);
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener("click", toggleTheme);
+    if (sidebarToggleBtn) sidebarToggleBtn.addEventListener("click", toggleTheme);
+
+    // Scroll to top button
+    const scrollTopBtn = document.getElementById("scrollTopBtn");
+    if (scrollTopBtn) {
+      window.addEventListener("scroll", () => {
+        scrollTopBtn.classList.toggle("visible", window.scrollY > 320);
+      }, { passive: true });
+      scrollTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    // Sidebar & Bottom Sheet Gestures (Mobile swipe down & click outside)
+    const openSidebar = document.querySelector(".icono-menu-btn") || document.querySelector(".icono-menu");
+    const sidebar = document.getElementById("sidebar");
+    const menuOverlay = document.getElementById("menuOverlay");
+    const sidebarHandle = document.querySelector(".sidebar-handle");
+
+    let isDragging = false;
+    let startY = 0;
+    let currentY = 0;
+    let deltaY = 0;
+
+    function openMenu(e) {
+      if (e) e.stopPropagation();
+      sidebar.style.transition = '';
+      sidebar.style.transform = '';
+      sidebar.classList.add("open");
+      menuOverlay.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeMenu() {
+      if (window.innerWidth <= 720) {
+        sidebar.style.transition = 'transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)';
+        sidebar.style.transform = 'translateY(100%)';
+        menuOverlay.style.opacity = '0';
+        setTimeout(() => {
+          sidebar.classList.remove("open");
+          menuOverlay.classList.remove("open");
+          sidebar.style.transform = '';
+          sidebar.style.transition = '';
+          menuOverlay.style.opacity = '';
+          document.body.style.overflow = '';
+        }, 250);
+      } else {
+        sidebar.classList.remove("open");
+        menuOverlay.classList.remove("open");
+        document.body.style.overflow = '';
+      }
+    }
+
+    if (openSidebar) {
+      openSidebar.addEventListener("click", openMenu);
+    }
+
+    // Cerrar al hacer clic en el overlay exterior
+    if (menuOverlay) {
+      menuOverlay.addEventListener("click", closeMenu);
+    }
+
+    // Cerrar al hacer clic en cualquier lugar fuera del menú
+    document.addEventListener("click", (e) => {
+      if (sidebar && sidebar.classList.contains("open")) {
+        if (!sidebar.contains(e.target) && openSidebar && !openSidebar.contains(e.target)) {
+          closeMenu();
+        }
+      }
+    });
+
+    // Lógica para arrastrar el menú hacia abajo (Swipe down / Drag down)
+    function onDragStart(y, target) {
+      if (!sidebar.classList.contains("open") || window.innerWidth > 720) return false;
+
+      const isHandle = sidebarHandle && sidebarHandle.contains(target);
+      const isHeader = target.closest(".sidebar-header");
+      const isAtTop = sidebar.scrollTop <= 0;
+
+      if (isHandle || isHeader || isAtTop) {
+        isDragging = true;
+        startY = y;
+        currentY = y;
+        deltaY = 0;
+        sidebar.style.transition = 'none';
+        return true;
+      }
+      return false;
+    }
+
+    function onDragMove(y, e) {
+      if (!isDragging) return;
+      currentY = y;
+      deltaY = currentY - startY;
+
+      if (deltaY > 0) {
+        if (e && e.cancelable) e.preventDefault();
+        sidebar.style.transform = `translateY(${deltaY}px)`;
+        const progress = Math.min(1, deltaY / 250);
+        menuOverlay.style.opacity = `${1 - (progress * 0.7)}`;
+      } else {
+        sidebar.style.transform = '';
+        menuOverlay.style.opacity = '';
+      }
+    }
+
+    function onDragEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      sidebar.style.transition = 'transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease';
+
+      // Si se arrastró más de 70px hacia abajo, se cierra
+      if (deltaY > 70) {
+        closeMenu();
+      } else {
+        sidebar.style.transform = 'translateY(0)';
+        menuOverlay.style.opacity = '';
+        setTimeout(() => {
+          sidebar.style.transition = '';
+        }, 250);
+      }
+      deltaY = 0;
+    }
+
+    // Eventos táctiles (Móviles / Tablets)
+    sidebar.addEventListener("touchstart", (e) => {
+      onDragStart(e.touches[0].clientY, e.target);
+    }, { passive: true });
+
+    sidebar.addEventListener("touchmove", (e) => {
+      if (isDragging) {
+        onDragMove(e.touches[0].clientY, e);
+      }
+    }, { passive: false });
+
+    sidebar.addEventListener("touchend", onDragEnd);
+    sidebar.addEventListener("touchcancel", onDragEnd);
+
+    // Eventos de ratón para pruebas
+    sidebar.addEventListener("mousedown", (e) => {
+      if (onDragStart(e.clientY, e.target)) {
+        const onMouseMove = (ev) => onDragMove(ev.clientY, ev);
+        const onMouseUp = () => {
+          onDragEnd();
+          document.removeEventListener("mousemove", onMouseMove);
+          document.removeEventListener("mouseup", onMouseUp);
+        };
+        document.addEventListener("mousemove", onMouseMove);
+        document.addEventListener("mouseup", onMouseUp);
+      }
+    });
+  </script>
+
+</body>
+
+</html>

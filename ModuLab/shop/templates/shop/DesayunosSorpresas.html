@@ -1,0 +1,105 @@
+{% extends "shop/base.html" %}
+{% load static humanize %}
+{% block title %} Desayunos Sorpresas | MyShop {% endblock %}
+{% block content %}
+<section class="banner-breakfast">
+  <h1>Sorprende a esa persona especial<br>
+    con un desayuno inolvidable</h1>
+  <img src="{% static 'img/breakfast.png' %}" alt="desayuno">
+</section>
+<section class="content-breakfast">
+  <div class="content-image">
+    <img src="{% static 'img/desayuno_secundario.jpg' %}" alt="Desayuno sorpresa">
+  </div>
+  <div class="content-text">
+    <h1>Despierta con Sorpresas!!!</h1>
+    <p>
+      Sorprende a tus seres queridos con un desayuno único, lleno de detalles especiales,
+      sabores irresistibles y la magia de un inicio de día inolvidable
+    </p>
+    <a href="{% url 'shop:catalogo' %}?category=desayunos-sorpresa">
+      Ver <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+</section>
+
+<!-- ✅ Carrusel de Productos -->
+<section class="random-products-carousel py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+      <div class="carousel-header">
+        <h2 class="fw-bold text-dark m-0 h1">Selección <span style="color: #ff6b6b;">Especial</span></h2>
+        <p class="text-muted">Nuestros desayunos más populares</p>
+      </div>
+      <div class="carousel-nav-btns d-flex gap-2">
+        <button class="btn btn-nav shadow-sm nav-prev">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button class="btn btn-nav shadow-sm nav-next">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="products-carousel-wrapper">
+      <div class="products-carousel-track" id="random-carousel-track">
+        {% for product in random_products %}
+        <div class="carousel-product-card product-card">
+          <a href="{{ product.get_absolute_url }}">
+            <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}"
+              alt="{{ product.name }}">
+          </a>
+          <div class="card-body">
+            <p class="category">{{ product.category.name }}</p>
+            <h2>{{ product.name }}</h2>
+            <p class="price">{{ product.price_cop }}</p>
+            <a href="{{ product.get_absolute_url }}" class="btn">
+              Ver Detalle
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const track = document.getElementById('random-carousel-track');
+    const prevBtn = document.querySelector('.nav-prev');
+    const nextBtn = document.querySelector('.nav-next');
+
+    if (track && prevBtn && nextBtn) {
+      const scrollNext = () => {
+        const item = track.querySelector('.carousel-product-card');
+        if (!item) return;
+        const itemWidth = item.offsetWidth + 25;
+        if (track.scrollLeft + track.offsetWidth >= track.scrollWidth - 5) {
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: itemWidth, behavior: 'smooth' });
+        }
+      };
+
+      const scrollPrev = () => {
+        const item = track.querySelector('.carousel-product-card');
+        if (!item) return;
+        const itemWidth = item.offsetWidth + 25;
+        if (track.scrollLeft <= 5) {
+          track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: -itemWidth, behavior: 'smooth' });
+        }
+      };
+
+      nextBtn.addEventListener('click', scrollNext);
+      prevBtn.addEventListener('click', scrollPrev);
+
+      let autoScrollInterval = setInterval(scrollNext, 5000);
+      track.addEventListener('mouseenter', () => clearInterval(autoScrollInterval));
+      track.addEventListener('mouseleave', () => autoScrollInterval = setInterval(scrollNext, 5000));
+    }
+  });
+</script>
+{% endblock %}

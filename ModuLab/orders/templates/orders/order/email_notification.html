@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmación de Pedido - MyShop</title>
+</head>
+
+<body
+    style="margin: 0; padding: 0; font-family: 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f8f9fa; color: #333333;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;">
+        <tr>
+            <td align="center" style="padding: 40px 0;">
+                <table border="0" cellpadding="0" cellspacing="0" width="600"
+                    style="background-color: #ffffff; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+                    <!-- Header -->
+                    <tr>
+                        <td align="center"
+                            style="padding: 40px 0; background: linear-gradient(135deg, #111111 0%, #333333 100%);">
+                            <h1
+                                style="color: #ffffff; margin: 0; font-size: 28px; letter-spacing: 2px; text-transform: uppercase; font-weight: 800;">
+                                MyShop</h1>
+                        </td>
+                    </tr>
+
+                    <!-- Content -->
+                    <tr>
+                        <td style="padding: 40px;">
+                            <h2 style="margin-top: 0; color: #111111; font-size: 24px; font-weight: 700;">¡Gracias por
+                                tu compra!</h2>
+                            <p style="font-size: 16px; line-height: 24px; color: #666666;">Hola <strong>{{
+                                    order.first_name }}</strong>, tu pedido ha sido recibido con éxito y ya está siendo
+                                procesado.</p>
+
+                            <!-- Order Summary Box -->
+                            <div
+                                style="background-color: #fcfcfc; border: 1px solid #eeeeee; border-radius: 16px; padding: 25px; margin: 30px 0;">
+                                <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                    <tr>
+                                        <td>
+                                            <span
+                                                style="display: block; font-size: 12px; color: #999999; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">Pedido
+                                                #</span>
+                                            <span style="font-size: 18px; font-weight: 700; color: #111111;">{{ order.id
+                                                }}</span>
+                                        </td>
+                                        <td align="right">
+                                            <span
+                                                style="display: block; font-size: 12px; color: #999999; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">Fecha</span>
+                                            <span style="font-size: 16px; font-weight: 600; color: #111111;">{{
+                                                order.created|date:"d M, Y" }}</span>
+                                        </td>
+                                    </tr>
+                                </table>
+                                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eeeeee;">
+                                    <span
+                                        style="display: block; font-size: 12px; color: #999999; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">Enviar
+                                        a</span>
+                                    <span style="font-size: 15px; color: #444444;">{{ order.address }}, {{ order.city
+                                        }}</span>
+                                </div>
+                            </div>
+
+                            <h3 style="font-size: 18px; font-weight: 700; color: #111111; margin-bottom: 20px;">
+                                Productos</h3>
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td style="padding: 15px 0; border-bottom: 1px solid #f0f0f0;">
+                                        <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                                            <tr>
+                                                <td width="60">
+                                                    <img src="{% if item.product.image %}{{ site_url }}{{ item.product.image.url }}{% else %}{{ site_url }}/static/img/no_image.png{% endif %}"
+                                                        alt="{{ item.product.name }}" width="60"
+                                                        style="border-radius: 8px; display: block;">
+                                                </td>
+                                                <td style="padding-left: 15px;">
+                                                    <span
+                                                        style="display: block; font-size: 15px; font-weight: 600; color: #111111;">{{
+                                                        item.product.name }}</span>
+                                                    <span
+                                                        style="display: block; font-size: 13px; color: #888888;">Cantidad:
+                                                        {{ item.quantity }}</span>
+                                                </td>
+                                                <td align="right"
+                                                    style="font-size: 15px; font-weight: 700; color: #111111;">
+                                                    ${{ item.get_cost|floatformat:0 }}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </table>
+
+                            <!-- Totals -->
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 30px;">
+                                {% if order.discount %}
+                                <tr>
+                                    <td style="padding-bottom: 10px; font-size: 15px; color: #666666;">Subtotal</td>
+                                    <td align="right" style="padding-bottom: 10px; font-size: 15px; color: #111111;">${{
+                                        order.get_total_cost_before_discount|floatformat:0 }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding-bottom: 10px; font-size: 15px; color: #d63031;">Descuento ({{
+                                        order.discount }}%)</td>
+                                    <td align="right" style="padding-bottom: 10px; font-size: 15px; color: #d63031;">-
+                                        ${{ order.get_discount|floatformat:0 }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td style="padding-top: 15px; font-size: 18px; font-weight: 700; color: #111111;">
+                                        Total</td>
+                                    <td align="right"
+                                        style="padding-top: 15px; font-size: 24px; font-weight: 800; color: #28a745;">
+                                        ${{ order.get_total_cost|floatformat:0 }} <span
+                                            style="font-size: 14px; font-weight: 400; color: #999;">COP</span></td>
+                                </tr>
+                            </table>
+
+                            <!-- CTA -->
+                            <div style="text-align: center; margin-top: 40px;">
+                                <a href="{{ site_url }}{% url 'orders:order_list' %}"
+                                    style="background-color: #111111; color: #ffffff; padding: 16px 40px; text-decoration: none; border-radius: 50px; font-size: 16px; font-weight: 700; display: inline-block; transition: all 0.3s ease;">Seguir
+                                    mi pedido</a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td align="center"
+                            style="padding: 40px; background-color: #fcfcfc; border-top: 1px solid #eeeeee;">
+                            <p style="margin: 0; font-size: 14px; color: #999999;">&copy; 2026 MyShop. Todos los
+                                derechos reservados.</p>
+                            <p style="margin: 10px 0 0 0; font-size: 12px; color: #bbbbbb;">Este es un mensaje
+                                automático, por favor no respondas a este correo.</p>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>

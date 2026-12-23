@@ -1,0 +1,230 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}
+Contacto | MyShop
+{% endblock %}
+
+{% block content %}
+<div class="contact-page-wrapper">
+    <div class="container py-5">
+        <div class="row g-5">
+            <!-- Columna de Información -->
+            <div class="col-lg-5">
+                <div class="contact-info-card p-4 p-md-5 bg-dark text-white rounded-5 shadow-lg h-100">
+                    <h2 class="display-6 fw-bold mb-4">¡Hablemos!</h2>
+                    <p class="text-white-50 mb-5">Estamos aquí para ayudarte. Si tienes alguna duda sobre nuestros
+                        productos o tu pedido, no dudes en contactarnos.</p>
+
+                    <div class="info-items">
+                        <div class="info-item d-flex align-items-center mb-4">
+                            <div class="icon-box bg-white text-dark rounded-circle d-flex align-items-center justify-content-center me-3"
+                                style="width: 50px; height: 50px;">
+                                <i class="bi bi-geo-alt-fill fs-5"></i>
+                            </div>
+                            <div>
+                                <span class="d-block text-white-50 small">Ubicación</span>
+                                <span class="fw-bold">Calle 123 #45-67, Cali, Colombia</span>
+                            </div>
+                        </div>
+
+                        <div class="info-item d-flex align-items-center mb-4">
+                            <div class="icon-box bg-white text-dark rounded-circle d-flex align-items-center justify-content-center me-3"
+                                style="width: 50px; height: 50px;">
+                                <i class="bi bi-telephone-fill fs-5"></i>
+                            </div>
+                            <div>
+                                <span class="d-block text-white-50 small">Teléfono</span>
+                                <span class="fw-bold">+57 314 572 6542</span>
+                            </div>
+                        </div>
+
+                        <!-- Email Item Removed -->
+                    </div>
+
+                    <div class="social-links mt-5 pt-4 border-top border-secondary">
+                        <h6 class="text-white-50 mb-3">Síguenos</h6>
+                        <div class="d-flex gap-3">
+                            <a href="#"
+                                class="btn btn-outline-light rounded-circle p-0 d-flex align-items-center justify-content-center"
+                                style="width: 40px; height: 40px;"><i class="bi bi-facebook"></i></a>
+                            <a href="#"
+                                class="btn btn-outline-light rounded-circle p-0 d-flex align-items-center justify-content-center"
+                                style="width: 40px; height: 40px;"><i class="bi bi-instagram"></i></a>
+                            <a href="#"
+                                class="btn btn-outline-light rounded-circle p-0 d-flex align-items-center justify-content-center"
+                                style="width: 40px; height: 40px;"><i class="bi bi-twitter-x"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna del Formulario -->
+            <div class="col-lg-7">
+                <div class="contact-form-card p-4 p-md-5 bg-white rounded-5 shadow-sm border h-100">
+                    <h3 class="fw-bold mb-4 text-dark">Envíanos un mensaje</h3>
+
+
+
+                    {% if request.user.is_authenticated %}
+                    <form method="post" class="needs-validation">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-muted text-uppercase ls-1">Nombre</label>
+                                {{ form.name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold small text-muted text-uppercase ls-1">Email</label>
+                                {{ form.email }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold small text-muted text-uppercase ls-1">Asunto</label>
+                                {{ form.subject }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold small text-muted text-uppercase ls-1">Mensaje</label>
+                                {{ form.message }}
+                            </div>
+                            <div class="col-12 pt-3">
+                                <button type="submit"
+                                    class="btn btn-success btn-lg rounded-pill px-5 fw-bold shadow-sm w-100 w-md-auto">
+                                    Enviar Mensaje <i class="bi bi-send-fill ms-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <div class="mb-4">
+                            <i class="bi bi-person-lock text-muted" style="font-size: 4rem;"></i>
+                        </div>
+                        <h4 class="fw-bold text-dark mb-3">Inicia Sesión para Contactarnos</h4>
+                        <p class="text-muted mb-4">Debes estar registrado para poder enviarnos un mensaje directamente.
+                        </p>
+                        <div class="d-grid gap-3 d-sm-flex justify-content-center">
+                            <a href="{% url 'account_login' %}?next={{ request.path }}"
+                                class="btn btn-success btn-lg rounded-pill px-5 fw-bold shadow-sm">
+                                Iniciar Sesión
+                            </a>
+                            <a href="{% url 'account_signup' %}"
+                                class="btn btn-outline-dark btn-lg rounded-pill px-5 fw-bold">
+                                Registrarse
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .contact-page-wrapper {
+        background-color: #fcfcfc;
+        min-height: 80vh;
+    }
+
+    .ls-1 {
+        letter-spacing: 1px;
+    }
+
+    .contact-info-card {
+        transition: transform 0.3s ease;
+    }
+
+    .contact-info-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .contact-form-card input:focus,
+    .contact-form-card textarea:focus {
+        border-color: #28a745 !important;
+        box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.1) !important;
+    }
+
+    /* Dark mode */
+    .dark-mode .contact-page-wrapper {
+        background-color: #121212;
+    }
+
+    .dark-mode .contact-form-card {
+        background-color: #1e1e1e !important;
+        border-color: #333 !important;
+    }
+
+    .dark-mode .text-dark,
+    .dark-mode h3 {
+        color: #eee !important;
+    }
+
+    .dark-mode .contact-form-card input,
+    .dark-mode .contact-form-card textarea {
+        background-color: #2a2a2a;
+        border-color: #444;
+        color: #fff;
+    }
+
+    /* Forzar iconos negros en modo oscuro */
+    .dark-mode .icon-box {
+        background-color: #ffffff !important;
+    }
+
+    .dark-mode .icon-box i {
+        color: #000000 !important;
+    }
+
+
+    @media (max-width: 991px) {
+        .contact-info-card {
+            min-height: auto;
+            margin-bottom: 30px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .display-6 {
+            font-size: 2rem;
+        }
+
+        .contact-page-wrapper .container {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .contact-info-card,
+        .contact-form-card {
+            padding: 30px 20px !important;
+            border-radius: 30px !important;
+        }
+
+        .info-item {
+            margin-bottom: 20px !important;
+        }
+
+        .icon-box {
+            width: 40px !important;
+            height: 40px !important;
+        }
+
+        .icon-box i {
+            font-size: 1.2rem !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .display-6 {
+            font-size: 1.75rem;
+        }
+
+        .contact-form-card h3 {
+            font-size: 1.3rem;
+        }
+
+        .btn-lg {
+            padding: 15px !important;
+        }
+    }
+</style>
+{% endblock %}

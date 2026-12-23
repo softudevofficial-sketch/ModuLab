@@ -1,0 +1,116 @@
+{% extends "shop/base.html" %}
+{% load static humanize %}
+{% block title %}Lociones y Colonias | MyShop{% endblock %}
+{% block content %}
+<section class="banner-perfurms">
+  <div class="banner-text">
+    <h1>Explora nuestra colección de lociones</h1>
+    <p>Lociones que conquistan donde vayas</p>
+    <a href="{% url 'shop:catalogo' %}?category=lociones-y-colonias" class="banner-btn-perfurm">Ver <i
+        class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="banner-image">
+    <img src="{% static 'img/perfurm.jpg' %}" alt="Perfume">
+  </div>
+</section>
+<section class="banner-content-perfurm">
+  <div class="banner-images">
+    <img src="{% static 'img/lociones.png' %}" alt="Perfumes">
+  </div>
+  <div class="banner-text">
+    <h2>En este catalogo encontraras<br> lociones de calidad y finura</h2>
+  </div>
+</section>
+
+
+<section class="random-products-carousel py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+      <div class="carousel-header">
+        <span class="badge bg-dark rounded-pill px-3 py-1 mb-2 d-inline-block fw-bold text-white">Exclusivo</span>
+        <h2 class="fw-bold m-0 display-5">Aromas que cautivan</h2>
+      </div>
+      <div class="carousel-nav-btns d-flex gap-2">
+        <button class="btn btn-nav shadow-sm nav-prev">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+        <button class="btn btn-nav shadow-sm nav-next">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="products-carousel-wrapper">
+      <div class="products-carousel-track" id="random-carousel-track">
+        {% for product in random_products %}
+        <div class="carousel-product-card product-card">
+          <a href="{{ product.get_absolute_url }}">
+            <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}"
+              alt="{{ product.name }}">
+          </a>
+          <div class="card-body">
+            <p class="category">{{ product.category.name }}</p>
+            <h2>{{ product.name }}</h2>
+            <p class="price">{{ product.price_cop }}</p>
+            <a href="{{ product.get_absolute_url }}" class="btn">
+              Ver producto
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const track = document.getElementById('random-carousel-track');
+    const prevBtn = document.querySelector('.nav-prev');
+    const nextBtn = document.querySelector('.nav-next');
+
+    if (track && prevBtn && nextBtn) {
+      const scrollNext = () => {
+        const item = track.querySelector('.carousel-product-card');
+        if (!item) return;
+        const itemWidth = item.offsetWidth + 30;
+        if (track.scrollLeft + track.offsetWidth >= track.scrollWidth - 5) {
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: itemWidth, behavior: 'smooth' });
+        }
+      };
+
+      const scrollPrev = () => {
+        const item = track.querySelector('.carousel-product-card');
+        if (!item) return;
+        const itemWidth = item.offsetWidth + 30;
+        if (track.scrollLeft <= 5) {
+          track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+        } else {
+          track.scrollBy({ left: -itemWidth, behavior: 'smooth' });
+        }
+      };
+
+      nextBtn.addEventListener('click', scrollNext);
+      prevBtn.addEventListener('click', scrollPrev);
+
+      let autoScrollInterval = setInterval(scrollNext, 4500);
+      const stopAutoScroll = () => clearInterval(autoScrollInterval);
+      const startAutoScroll = () => {
+        stopAutoScroll();
+        autoScrollInterval = setInterval(scrollNext, 4500);
+      };
+
+      track.addEventListener('mouseenter', stopAutoScroll);
+      track.addEventListener('mouseleave', startAutoScroll);
+      [nextBtn, prevBtn].forEach(btn => {
+        btn.addEventListener('mouseenter', stopAutoScroll);
+        btn.addEventListener('mouseleave', startAutoScroll);
+      });
+      track.addEventListener('touchstart', stopAutoScroll, { passive: true });
+    }
+  });
+</script>
+
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li><a href="{% url 'custom_admin_banners' %}">Banners</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">{% if form.instance.pk %}Editar{% else %}Nuevo{% endif %}</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">Los banners se muestran en el carrusel de la portada. Usa imágenes horizontales (16:9) de buena calidad.</p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'custom_admin_banners' %}" class="btn btn-soft">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a banners
+        </a>
+        {% if form.instance.pk %}
+        <a href="{% url 'custom_admin_banner_delete' form.instance.id %}" class="btn btn-danger-soft">
+            <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar
+        </a>
+        {% endif %}
+    </div>
+</header>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="form-alert" role="alert">
+        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+        <div>
+            <strong>Revisa los campos marcados.</strong>
+            {{ form.non_field_errors }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="form-layout">
+        <div class="panel-card">
+            <section class="form-section" aria-labelledby="banner-main-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="banner-main-title"><i class="bi bi-image" aria-hidden="true"></i> Contenido del banner</h2>
+                    <p class="form-section-desc">Título opcional e imagen que verán los visitantes en la portada.</p>
+                </div>
+                <div class="form-grid">
+                    {% include 'admin/_field.html' with field=form.title span=True %}
+
+                    <div class="field col-span">
+                        <label class="form-label" for="{{ form.image.id_for_label }}">
+                            {{ form.image.label }}{% if form.image.field.required %}<span class="required-mark" aria-label="obligatorio">*</span>{% endif %}
+                        </label>
+                        <div class="upload-box">
+                            <div class="upload-preview is-wide" id="bannerImagePreview">
+                                {% if form.instance.pk and form.instance.image %}
+                                <img src="{{ form.instance.image.url }}" alt="Imagen actual del banner" data-preview-img>
+                                {% else %}
+                                <span data-preview-placeholder aria-hidden="true"><i class="bi bi-image"></i></span>
+                                {% endif %}
+                            </div>
+                            <div class="upload-controls">
+                                {{ form.image }}
+                                <span class="form-text">{{ form.image.help_text }}</span>
+                                {% if form.image.errors %}<span class="field-error" role="alert">{{ form.image.errors|join:" " }}</span>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="banner-vis-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="banner-vis-title"><i class="bi bi-sliders" aria-hidden="true"></i> Orden y visibilidad</h2>
+                    <p class="form-section-desc">Controla en qué posición aparece y si está activo en la tienda.</p>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label class="form-label" for="{{ form.order.id_for_label }}">{{ form.order.label }}</label>
+                        {{ form.order }}
+                        {% if form.order.help_text %}<span class="field-help">{{ form.order.help_text }}</span>{% endif %}
+                        {% if form.order.errors %}<span class="field-error" role="alert">{{ form.order.errors|join:" " }}</span>{% endif %}
+                    </div>
+
+                    <div class="field">
+                        <div class="switch-card">
+                            {{ form.active }}
+                            <div class="switch-text">
+                                <label class="switch-title" for="{{ form.active.id_for_label }}">{{ form.active.label }}</label>
+                                <span class="switch-desc">{{ form.active.help_text }}</span>
+                            </div>
+                        </div>
+                        {% if form.active.errors %}<span class="field-error" role="alert">{{ form.active.errors|join:" " }}</span>{% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a href="{% url 'custom_admin_banners' %}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-brand btn-lg">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    {% if form.instance.pk %}Guardar cambios{% else %}Crear banner{% endif %}
+                </button>
+            </div>
+        </div>
+
+        <aside class="aside-stack" aria-label="Recomendaciones">
+            <section class="summary-card">
+                <h2 class="summary-title"><i class="bi bi-aspect-ratio" aria-hidden="true"></i> Formato recomendado</h2>
+                <ul class="summary-list" style="gap:0.7rem;">
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">Relación de aspecto 16:9 (por ejemplo, 1920×1080 px).</span></li>
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">Peso ligero (menos de 300 KB) para que la portada cargue rápido.</span></li>
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">Evita texto pequeño: en móvil la imagen se recorta lateralmente.</span></li>
+                </ul>
+            </section>
+
+            <section class="summary-card">
+                <h2 class="summary-title"><i class="bi bi-lightbulb" aria-hidden="true"></i> Sobre el orden</h2>
+                <p class="form-text" style="margin-top:0;">
+                    Los banners con número menor aparecen primero. Si dos comparten orden, se muestran según su creación.
+                </p>
+                <a href="/" class="btn btn-soft w-100" target="_blank" rel="noopener">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ver portada actual
+                </a>
+            </section>
+        </aside>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "shop/base.html" %}
+{% load i18n %}
+
+{% block title %}Error de Autenticación | MyShop{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="container py-5 d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="auth-card-modern shadow-lg p-4 p-md-5 text-center">
+            <h2 class="text-danger mb-4"><i class="bi bi-exclamation-triangle"></i> Falló la autenticación</h2>
+            
+            <p>Se produjo un error al intentar iniciar sesión a través de su cuenta de terceros.</p>
+            
+            <div class="alert alert-warning text-start mt-4">
+                <strong>Detalles del error:</strong>
+                <ul>
+                    <li><strong>Provider:</strong> {{ provider.name|default:"Desconocido" }}</li>
+                    <li><strong>Error Code:</strong> {{ auth_error.code|default:"Ninguno" }}</li>
+                    <li><strong>Error Message:</strong> {{ auth_error.message|default:"No message" }}</li>
+                    {% if exception %}
+                    <li><strong>Exception:</strong> {{ exception }}</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <a href="{% url 'account_login' %}" class="auth-submit-btn d-inline-block mt-4 text-decoration-none">
+                Volver al inicio de sesión
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-page-wrapper { background-color: #fcfcfc; transition: background-color 0.3s ease; }
+    .auth-card-modern { width: 100%; max-width: 600px; background-color: #ffffff; border-radius: 30px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05); border: 1px solid #f0f0f0; }
+    .auth-submit-btn { background-color: #000000; color: #ffffff; padding: 12px 24px; border-radius: 12px; font-weight: 600; }
+    .auth-submit-btn:hover { background-color: #222; }
+    
+    .dark-mode .auth-page-wrapper { background-color: #121212; }
+    .dark-mode .auth-card-modern { background-color: #1a1a1a; border-color: #333; }
+    .dark-mode .auth-submit-btn { background-color: #ffffff; color: #000000; }
+    .dark-mode .auth-submit-btn:hover { background-color: #eee; }
+</style>
+{% endblock %}

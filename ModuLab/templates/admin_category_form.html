@@ -1,0 +1,97 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li><a href="{% url 'custom_admin_products' %}">Catálogo</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li><a href="{% if type == 'subcategory' %}{% url 'custom_admin_products' %}?tab=subcategories{% else %}{% url 'custom_admin_products' %}?tab=categories{% endif %}">
+                    {% if type == 'subcategory' %}Subcategorías{% else %}Categorías{% endif %}</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">{% if 'Editar' in title %}Editar{% else %}Nueva{% endif %}</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">
+            {% if type == 'subcategory' %}
+                Vincula la subcategoría a una categoría padre. El slug se genera automáticamente si lo dejas vacío.
+            {% else %}
+                Las categorías principales agrupan productos y subcategorías en la navegación de la tienda.
+            {% endif %}
+        </p>
+    </div>
+    <div class="page-actions">
+        <a href="{% if type == 'subcategory' %}{% url 'custom_admin_products' %}?tab=subcategories{% else %}{% url 'custom_admin_products' %}?tab=categories{% endif %}" class="btn btn-soft">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver
+        </a>
+    </div>
+</header>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="form-alert" role="alert">
+        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+        <div>
+            <strong>Revisa los campos marcados.</strong>
+            {{ form.non_field_errors }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="form-layout">
+        <div class="panel-card">
+            <section class="form-section" aria-labelledby="cat-form-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="cat-form-title">
+                        <i class="bi {% if type == 'subcategory' %}bi-diagram-3{% else %}bi-tag{% endif %}" aria-hidden="true"></i>
+                        {% if type == 'subcategory' %}Datos de la subcategoría{% else %}Datos de la categoría{% endif %}
+                    </h2>
+                    <p class="form-section-desc">Los campos marcados con <span class="required-mark">*</span> son obligatorios.</p>
+                </div>
+                <div class="form-grid">
+                    {% if type == 'subcategory' %}
+                    <div class="field col-span">
+                        <label class="form-label" for="{{ form.category.id_for_label }}">
+                            {{ form.category.label }}<span class="required-mark" aria-label="obligatorio">*</span>
+                        </label>
+                        {{ form.category }}
+                        <span class="field-help">Categoría a la que pertenece esta subcategoría.</span>
+                        {% if form.category.errors %}<span class="field-error" role="alert">{{ form.category.errors|join:" " }}</span>{% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% include 'admin/_field.html' with field=form.name span=True %}
+                    {% include 'admin/_field.html' with field=form.slug span=True %}
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a href="{% if type == 'subcategory' %}{% url 'custom_admin_products' %}?tab=subcategories{% else %}{% url 'custom_admin_products' %}?tab=categories{% endif %}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-brand btn-lg">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    {% if type == 'subcategory' %}Guardar subcategoría{% else %}Guardar categoría{% endif %}
+                </button>
+            </div>
+        </div>
+
+        <aside class="aside-stack" aria-label="Ayuda">
+            <section class="summary-card">
+                <h2 class="summary-title"><i class="bi bi-lightbulb" aria-hidden="true"></i> Buenas prácticas</h2>
+                <ul class="summary-list" style="gap:0.7rem;">
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">Usa nombres cortos y reconocibles para el cliente.</span></li>
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">El slug forma parte de la URL pública; si lo dejas vacío se calcula solo.</span></li>
+                    <li style="align-items:flex-start;"><i class="bi bi-exclamation-triangle" style="color:var(--warning); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">Al eliminar una categoría con productos, esos productos también se eliminarán.</span></li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</form>
+{% endblock %}

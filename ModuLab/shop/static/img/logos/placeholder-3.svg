@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="100" viewBox="0 0 180 100">
+  <rect width="180" height="100" fill="transparent"/>
+  <circle cx="90" cy="45" r="30" fill="#e2e8f0"/>
+  <text x="50%" y="52%" font-family="SF Pro Rounded, sans-serif" font-size="22" font-weight="800" fill="#38bdf8" text-anchor="middle" dy="0.35em">L3</text>
+</svg>

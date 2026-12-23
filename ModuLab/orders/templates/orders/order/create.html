@@ -1,0 +1,520 @@
+{% extends "shop/base.html" %}
+{% load static humanize %}
+
+{% block title %}Finalizar Pedido | MyShop{% endblock %}
+
+{% block content %}
+<div class="checkout-wrapper">
+  <div class="container py-5">
+    <div class="row g-4">
+      <!-- Resumen del Pedido (Columna Izquierda en Desktop) -->
+      <div class="col-lg-5 order-lg-2">
+        <div class="card border-0 shadow-sm rounded-4 sticky-top" style="top: 100px; z-index: 10;">
+          <div class="card-body p-4">
+            <h2 class="h4 fw-bold mb-4 d-flex align-items-center text-dark">
+              <i class="bi bi-cart3 me-2 text-success"></i> Tu Pedido
+            </h2>
+
+            <div class="order-items-list mb-4">
+              {% for item in cart %}
+              <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                <div class="flex-shrink-0 bg-light rounded-3 p-2" style="width: 60px; height: 60px;">
+                  <img
+                    src="{% if item.product.image %}{{ item.product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}"
+                    alt="{{ item.product.name }}" class="img-fluid rounded-2 object-fit-cover w-100 h-100">
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="mb-0 fw-bold text-dark">{{ item.product.name }}</h6>
+                  <small class="text-muted">Cant: {{ item.quantity }}</small>
+                </div>
+                <div class="text-end">
+                  <span class="fw-bold text-dark">{{ item.product.price_cop }}</span>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="summary-totals">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Subtotal</span>
+                <span class="fw-bold text-dark">{{ cart.get_total_price_cop }}</span>
+              </div>
+
+              <hr class="my-3">
+
+              <div class="d-flex justify-content-between align-items-center mb-0">
+                <span class="h5 fw-bold mb-0 text-dark">Total</span>
+                <span class="h4 fw-bold mb-0 text-success">{{ cart.get_total_price_cop }} COP</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario de Datos (Columna Derecha en Desktop) -->
+      <div class="col-lg-7 order-lg-1">
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-body p-4 p-md-5">
+            <h1 class="h3 fw-bold mb-4 text-dark">Finaliza tu compra</h1>
+            <p class="text-muted mb-5">Completa tus datos para enviarte el pedido y coordinar por WhatsApp.</p>
+
+            <form method="post" id="checkout-form" class="row g-3">
+              {% csrf_token %}
+
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.first_name.id_for_label }}"
+                  class="form-label fw-bold small text-uppercase">Nombre</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                <div class="text-danger small mt-1">{{ form.first_name.errors }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.last_name.id_for_label }}"
+                  class="form-label fw-bold small text-uppercase">Apellido</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                <div class="text-danger small mt-1">{{ form.last_name.errors }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-12 mb-3">
+                <label for="{{ form.email.id_for_label }}" class="form-label fw-bold small text-uppercase">Correo
+                  Electrónico</label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-12 mb-3">
+                <label for="{{ form.address.id_for_label }}" class="form-label fw-bold small text-uppercase">Dirección
+                  de Envío</label>
+                {{ form.address }}
+                {% if form.address.errors %}
+                <div class="text-danger small mt-1">{{ form.address.errors }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label for="{{ form.city.id_for_label }}" class="form-label fw-bold small text-uppercase">Ciudad</label>
+                {{ form.city }}
+                {% if form.city.errors %}
+                <div class="text-danger small mt-1">{{ form.city.errors }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6 mb-4">
+                <label for="{{ form.postal_code.id_for_label }}" class="form-label fw-bold small text-uppercase">Código
+                  Postal / Celular</label>
+                {{ form.postal_code }}
+                {% if form.postal_code.errors %}
+                <div class="text-danger small mt-1">{{ form.postal_code.errors }}</div>
+                {% endif %}
+              </div>
+
+              <div class="col-12 pt-3">
+                <button type="submit"
+                  class="btn btn-success btn-lg w-100 rounded-pill py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center">
+                  <i class="bi bi-whatsapp me-2 fs-4"></i> Realizar pedido por WhatsApp
+                </button>
+                <div class="text-center mt-3">
+                  <a href="{% url 'cart:cart_detail' %}" class="text-decoration-none text-muted small">
+                    <i class="bi bi-arrow-left me-1"></i> Volver al carrito
+                  </a>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DE CONFIRMACIÓN -->
+<div class="custom-modal-overlay" id="whatsapp-modal">
+  <div class="custom-modal">
+    <div class="modal-icon text-success">
+      <i class="bi bi-question-circle"></i>
+    </div>
+    <h3 class="text-dark">¿Confirmar pedido?</h3>
+    <p class="text-muted">Te enviaremos a WhatsApp con tus datos para que uno de nuestros asesores coordine la entrega
+      contigo.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="modal-cancel">Corregir datos</button>
+      <button class="btn-confirm" id="modal-confirm">¡Aceptar!</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICACIÓN PUSH -->
+<div class="push-notification" id="push-notification">
+  <div class="notification-content">
+    <div class="check-icon">
+      <i class="bi bi-check2-circle text-success"></i>
+    </div>
+    <div class="notification-text">
+      <strong class="text-dark">¡Éxito!</strong>
+      <p class="text-muted">El pedido ha sido enviado con éxito</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .checkout-wrapper {
+    background-color: #f8f9fa;
+    min-height: 100vh;
+  }
+
+  /* Modern Form Controls styling via classes */
+  .checkout-wrapper input {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #212529;
+    background-color: #f8f9fa;
+    background-clip: padding-box;
+    border: 0 solid #ced4da;
+    appearance: none;
+    border-radius: 0.75rem;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .checkout-wrapper input:focus {
+    background-color: #fff;
+    border-color: #28a745;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(40, 167, 69, 0.1);
+  }
+
+  .form-label {
+    color: #555;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Modal Styles */
+  .custom-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+  }
+
+  .custom-modal {
+    background: #fff;
+    padding: 40px;
+    border-radius: 30px;
+    max-width: 450px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    animation: modalScale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes modalScale {
+    from {
+      transform: scale(0.7);
+      opacity: 0;
+    }
+
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .modal-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+  }
+
+  .custom-modal h3 {
+    font-weight: 800;
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+  }
+
+  .modal-actions button {
+    flex: 1;
+    padding: 15px;
+    border-radius: 15px;
+    font-weight: 700;
+    border: none;
+    transition: 0.3s;
+  }
+
+  .btn-cancel {
+    background: #eee;
+    color: #444;
+  }
+
+  .btn-cancel:hover {
+    background: #ddd;
+  }
+
+  .btn-confirm {
+    background: #28a745;
+    color: #fff;
+  }
+
+  .btn-confirm:hover {
+    background: #218838;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(40, 167, 69, 0.2);
+  }
+
+  /* Push Notification */
+  .push-notification {
+    position: fixed;
+    top: 30px;
+    right: 30px;
+    background: #fff;
+    padding: 15px 25px;
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    z-index: 10001;
+    transform: translateX(150%);
+    transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    border-left: 6px solid #28a745;
+  }
+
+  .push-notification.show {
+    transform: translateX(0);
+  }
+
+  /* Dark Mode adaptations */
+  .dark-mode .checkout-wrapper {
+    background-color: #121212;
+  }
+
+  .dark-mode .card {
+    background-color: #1e1e1e;
+    border: 1px solid #333 !important;
+  }
+
+  .dark-mode .bg-light {
+    background-color: #2a2a2a !important;
+  }
+
+  .dark-mode .checkout-wrapper input {
+    background-color: #2a2a2a;
+    color: #fff;
+    border-color: #444;
+  }
+
+  .dark-mode .checkout-wrapper input:focus {
+    background-color: #333;
+    border-color: #28a745;
+  }
+
+  .dark-mode .text-dark {
+    color: #fff !important;
+  }
+
+  .dark-mode h1,
+  .dark-mode h2,
+  .dark-mode h3,
+  .dark-mode h4,
+  .dark-mode h5,
+  .dark-mode h6,
+  .dark-mode label,
+  .dark-mode .fw-bold {
+    color: #fff !important;
+  }
+
+  .dark-mode .custom-modal {
+    background: #1e1e1e;
+  }
+
+  .dark-mode .btn-cancel {
+    background: #333;
+    color: #ccc;
+  }
+
+  .dark-mode .push-notification {
+    background: #1e1e1e;
+    border-left-color: #28a745;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Responsive Adjustments */
+  @media (max-width: 991.98px) {
+    .sticky-top {
+      position: relative !important;
+      top: 0 !important;
+    }
+
+    .order-lg-2 {
+      margin-top: 30px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .custom-modal {
+      padding: 35px 25px;
+      margin: 15px;
+      border-radius: 25px;
+    }
+
+    .modal-actions {
+      flex-direction: column-reverse;
+      /* Cancel below OK */
+      gap: 12px;
+    }
+
+    .modal-actions button {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.1rem;
+    }
+
+    .push-notification {
+      top: 15px;
+      right: 15px;
+      left: 15px;
+      width: auto;
+      transform: translateY(-150%);
+      transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .push-notification.show {
+      transform: translateY(0);
+    }
+
+    .checkout-wrapper {
+      padding-top: 20px !important;
+    }
+
+    .card-body {
+      padding: 30px 20px !important;
+    }
+
+    h1.h3 {
+      font-size: 1.75rem;
+      text-align: center;
+    }
+
+    .checkout-wrapper input {
+      padding: 0.85rem 1.1rem;
+      font-size: 1.1rem;
+      /* Slightly larger for mobile */
+      border: 1px solid #efefef;
+      /* Light border for better visibility */
+    }
+
+    .btn-success.btn-lg {
+      padding: 18px !important;
+      font-size: 1.2rem !important;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .modal-icon {
+      font-size: 3.5rem;
+    }
+
+    .custom-modal h3 {
+      font-size: 1.4rem;
+    }
+
+    .custom-modal p {
+      font-size: 0.95rem;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const mainForm = document.getElementById('checkout-form');
+    const modal = document.getElementById('whatsapp-modal');
+    const btnCancel = document.getElementById('modal-cancel');
+    const btnConfirm = document.getElementById('modal-confirm');
+    const notification = document.getElementById('push-notification');
+
+    mainForm.addEventListener('submit', (e) => {
+      // Primero validamos el formulario nativo del navegador
+      if (!mainForm.checkValidity()) {
+        return; // Deja que el navegador muestre sus errores nativos
+      }
+
+      // Si es válido y no hemos confirmado aún, mostramos nuestro modal
+      if (!modal.classList.contains('confirmed')) {
+        e.preventDefault();
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+      }
+    });
+
+    btnCancel.addEventListener('click', () => {
+      modal.style.display = 'none';
+      document.body.style.overflow = '';
+    });
+
+    btnConfirm.addEventListener('click', () => {
+      modal.classList.add('confirmed');
+      modal.style.display = 'none';
+      document.body.style.overflow = '';
+
+      // Capturar datos del formulario
+      const formData = new FormData(mainForm);
+      const name = `${formData.get('first_name')} ${formData.get('last_name')}`;
+      const address = formData.get('address');
+      const city = formData.get('city');
+      const phone = formData.get('postal_code');
+
+      // Mostrar notificación
+      notification.classList.add('show');
+
+      // Generar mensaje
+      let message = `🚀 *NUEVO PEDIDO - MyShop* 🚀\n\n`;
+      message += `👤 *Cliente:* ${name}\n`;
+      message += `📍 *Dirección:* ${address}\n`;
+      message += `🏙️ *Ciudad:* ${city}\n`;
+      message += `📞 *Teléfono:* ${phone}\n\n`;
+      message += `🛒 *RESUMEN DEL PEDIDO:*\n`;
+
+      {% for item in cart %}
+      message += `• {{ item.product.name }} x{{ item.quantity }} - {{ item.product.price_cop }}\n`;
+      {% endfor %}
+
+      message += `\n💰 *TOTAL A PAGAR: {{ cart.get_total_price_cop }} COP*`;
+
+      const encodedMsg = encodeURIComponent(message);
+      const waUrl = `https://wa.me/573145726542?text=${encodedMsg}`;
+
+      setTimeout(() => {
+        notification.classList.remove('show');
+        window.open(waUrl, '_blank');
+        mainForm.submit();
+      }, 2500);
+    });
+  });
+</script>
+{% endblock %}

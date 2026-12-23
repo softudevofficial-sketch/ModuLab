@@ -1,0 +1,55 @@
+{% extends "admin_base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="page-content">
+    <div class="page-header d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title">Gestión de Categorías</h1>
+        <div class="d-flex gap-2">
+            <a href="{% url 'custom_admin_category_create' %}" class="btn text-white" style="background-color: var(--primary-color);">
+                <i class="bi bi-plus-lg me-1"></i> Nueva Categoría
+            </a>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-hover table-borderless align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre de la Categoría</th>
+                        <th>URL amigable (Slug)</th>
+                        <th>Subcategorías</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in categories %}
+                    <tr>
+                        <td><span class="fw-bold text-muted">#{{ cat.id }}</span></td>
+                        <td>
+                            <span class="d-block fw-bold text-dark fs-5">{{ cat.name }}</span>
+                        </td>
+                        <td><span class="badge bg-light text-dark border font-monospace">{{ cat.slug }}</span></td>
+                        <td><span class="badge" style="background: rgba(79, 70, 229, 0.1); color: var(--primary-color);">{{ cat.subcategories.count }}</span></td>
+                        <td class="text-end">
+                            <a href="{% url 'custom_admin_category_edit' cat.id %}" class="btn btn-sm btn-light text-primary border" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'custom_admin_category_delete' cat.id %}" class="btn btn-sm btn-light text-danger border ms-1" title="Eliminar">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">No hay categorías registradas.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

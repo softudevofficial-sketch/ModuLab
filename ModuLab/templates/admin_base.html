@@ -1,0 +1,264 @@
+{% load static humanize shop_extras %}
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <title>{% block title %}Panel de Administración{% endblock %} · ModuLab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2300d1b2'/%3E%3Cpath d='M36 10 20 36h10l-2 18 16-26H34z' fill='%23042e2a'/%3E%3C/svg%3E">
+
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem('theme');
+                document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+                var sidebar = localStorage.getItem('ml-admin-sidebar');
+                document.documentElement.setAttribute('data-sidebar', sidebar === 'collapsed' ? 'collapsed' : 'expanded');
+            } catch (err) {
+                document.documentElement.setAttribute('data-sidebar', 'expanded');
+            }
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/fonts.css' %}?v=1" rel="stylesheet">
+    <link href="{% static 'css/AdminPanel.css' %}?v=1" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="admin-body">
+    <a class="skip-link" href="#admin-content">Saltar al contenido principal</a>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Navegación del panel">
+        <div class="sidebar-head">
+            <a class="brand" href="{% url 'custom_admin_dashboard' %}" title="Ir al dashboard">
+                <span class="brand-mark" aria-hidden="true"><i class="bi bi-lightning-charge-fill"></i></span>
+                <span class="brand-text">
+                    <span class="brand-name">ModuLab<span class="brand-dot">.</span></span>
+                    <span class="brand-sub">Panel admin</span>
+                </span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Secciones del panel">
+            <span class="nav-section">Principal</span>
+            <a href="{% url 'custom_admin_dashboard' %}"
+               class="nav-item {% if admin_nav_section == 'dashboard' %}active{% endif %}"
+               title="Dashboard" {% if admin_nav_section == 'dashboard' %}aria-current="page"{% endif %}>
+                <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+                <span class="nav-text">Dashboard</span>
+            </a>
+            <a href="{% url 'custom_admin_orders' %}"
+               class="nav-item {% if admin_nav_section == 'orders' %}active{% endif %}"
+               title="Pedidos" {% if admin_nav_section == 'orders' %}aria-current="page"{% endif %}>
+                <i class="bi bi-bag-check" aria-hidden="true"></i>
+                <span class="nav-text">Pedidos</span>
+                {% if nav_pending_orders %}
+                <span class="nav-badge is-warn" title="{{ nav_pending_orders }} pedido{{ nav_pending_orders|pluralize }} pendiente{{ nav_pending_orders|pluralize }}">{{ nav_pending_orders }}</span>
+                {% endif %}
+            </a>
+
+            <span class="nav-section">Catálogo</span>
+            <a href="{% url 'custom_admin_products' %}"
+               class="nav-item {% if admin_nav_section == 'products' %}active{% endif %}"
+               title="Productos" {% if admin_nav_section == 'products' %}aria-current="page"{% endif %}>
+                <i class="bi bi-box-seam" aria-hidden="true"></i>
+                <span class="nav-text">Productos</span>
+                {% if nav_low_stock %}
+                <span class="nav-badge is-warn" title="{{ nav_low_stock }} producto{{ nav_low_stock|pluralize }} con stock bajo">{{ nav_low_stock }}</span>
+                {% endif %}
+            </a>
+            <a href="{% url 'custom_admin_products' %}?tab=categories"
+               class="nav-item {% if admin_nav_section == 'categories' %}active{% endif %}"
+               title="Categorías" {% if admin_nav_section == 'categories' %}aria-current="page"{% endif %}>
+                <i class="bi bi-tags" aria-hidden="true"></i>
+                <span class="nav-text">Categorías</span>
+            </a>
+            <a href="{% url 'custom_admin_products' %}?tab=subcategories"
+               class="nav-item {% if admin_nav_section == 'subcategories' %}active{% endif %}"
+               title="Subcategorías" {% if admin_nav_section == 'subcategories' %}aria-current="page"{% endif %}>
+                <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                <span class="nav-text">Subcategorías</span>
+            </a>
+            <a href="{% url 'custom_admin_banners' %}"
+               class="nav-item {% if admin_nav_section == 'banners' %}active{% endif %}"
+               title="Banners de inicio" {% if admin_nav_section == 'banners' %}aria-current="page"{% endif %}>
+                <i class="bi bi-images" aria-hidden="true"></i>
+                <span class="nav-text">Banners</span>
+            </a>
+
+            <span class="nav-section">Administración</span>
+            <a href="{% url 'custom_admin_users' %}"
+               class="nav-item {% if admin_nav_section == 'users' %}active{% endif %}"
+               title="Usuarios" {% if admin_nav_section == 'users' %}aria-current="page"{% endif %}>
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <span class="nav-text">Usuarios</span>
+            </a>
+            <a href="{% url 'custom_admin_settings' %}"
+               class="nav-item {% if admin_nav_section == 'settings' %}active{% endif %}"
+               title="Ajustes" {% if admin_nav_section == 'settings' %}aria-current="page"{% endif %}>
+                <i class="bi bi-sliders" aria-hidden="true"></i>
+                <span class="nav-text">Ajustes</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-foot">
+            <a href="/" class="nav-item nav-store" target="_blank" rel="noopener" title="Ver la tienda">
+                <i class="bi bi-shop" aria-hidden="true"></i>
+                <span class="nav-text">Ver tienda</span>
+                <i class="bi bi-box-arrow-up-right nav-ext" aria-hidden="true"></i>
+            </a>
+            <form action="{% url 'account_logout' %}?next={% url 'custom_admin_login' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="nav-item nav-danger" title="Cerrar sesión">
+                    <i class="bi bi-box-arrow-left" aria-hidden="true"></i>
+                    <span class="nav-text">Cerrar sesión</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="icon-btn" id="mobile-menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú de navegación">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="icon-btn" id="sidebar-collapse-btn" aria-label="Contraer menú lateral" title="Contraer menú lateral">
+                    <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
+                </button>
+
+                <form class="topbar-search" action="{% url 'custom_admin_search' %}" method="get" role="search">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <input type="search" name="q" id="topbarSearchInput" placeholder="Buscar pedidos, productos, usuarios…"
+                           value="{{ request.GET.q|default:'' }}" autocomplete="off" aria-label="Buscar en el panel">
+                    <kbd class="search-kbd" aria-hidden="true">/</kbd>
+                </form>
+            </div>
+
+            <div class="topbar-right">
+                <button type="button" class="icon-btn" id="mobile-search-btn" aria-label="Buscar" aria-expanded="false" aria-controls="topbarSearchInput">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                </button>
+
+                <button type="button" class="icon-btn" data-theme-toggle aria-label="Cambiar tema" title="Cambiar tema" aria-pressed="false">
+                    <i class="bi bi-moon-stars" data-theme-icon aria-hidden="true"></i>
+                </button>
+
+                <div class="dropdown">
+                    <button type="button" class="icon-btn notif-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                            aria-expanded="false" aria-label="Notificaciones y actividad reciente">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        {% if admin_notifications_count > 0 %}
+                        <span class="notif-dot" data-notif-dot></span>
+                        {% endif %}
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end notif-panel">
+                        <div class="notif-head">
+                            <div>
+                                <span class="notif-title">Actividad reciente</span>
+                                <span class="notif-count" data-notif-count>{% if admin_notifications_count > 0 %}{{ admin_notifications_count }} novedad{{ admin_notifications_count|pluralize:"es" }}{% endif %}</span>
+                            </div>
+                            <a href="{% url 'custom_admin_orders' %}" class="link-quiet">Ver pedidos</a>
+                        </div>
+                        <div class="notif-list" data-notif-list>
+                            {% for log in admin_notifications %}
+                            <div class="notif-item" data-notif-item="{{ log.id }}">
+                                <span class="notif-icon type-{{ log.action_type|default:'system' }}" aria-hidden="true">
+                                    <i class="bi {{ log.icon|default:'bi-bell' }}"></i>
+                                </span>
+                                <div class="notif-body">
+                                    <p>{{ log.message }}</p>
+                                    <small><i class="bi bi-clock" aria-hidden="true"></i> hace {{ log.created_at|timesince }}</small>
+                                </div>
+                                <button type="button" class="notif-remove" data-notif-delete="{{ log.id }}" aria-label="Eliminar notificación" title="Eliminar notificación">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            {% empty %}
+                            <div class="notif-empty" data-notif-empty>
+                                <i class="bi bi-check-circle" aria-hidden="true"></i>
+                                <strong>Todo al día</strong>
+                                <span>No hay actividad reciente por ahora.</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="notif-foot {% if not admin_notifications %}is-hidden{% endif %}" data-notif-foot>
+                            <button type="button" class="link-danger-soft" data-notif-clear>
+                                <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar todas
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dropdown">
+                    <button type="button" class="user-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
+                        {% if user_profile.image %}
+                        <img class="avatar" src="{{ user_profile.image.url }}" alt="Foto de perfil de {{ admin_display_name }}">
+                        {% elif request.user.socialaccount_set.all.0.get_avatar_url %}
+                        <img class="avatar" src="{{ request.user.socialaccount_set.all.0.get_avatar_url }}" alt="Foto de perfil de {{ admin_display_name }}">
+                        {% else %}
+                        <span class="avatar" aria-hidden="true">{{ admin_initials|default:request.user.username|first|upper }}</span>
+                        {% endif %}
+                        <span class="user-meta d-none d-md-flex">
+                            <span class="user-name">{{ admin_display_name|default:request.user.username }}</span>
+                            <span class="user-role">{% if request.user.is_superuser %}Superadministrador{% else %}Administrador{% endif %}</span>
+                        </span>
+                        <i class="bi bi-chevron-down d-none d-md-inline" aria-hidden="true"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end user-menu">
+                        <li>
+                            <div class="user-menu-head">
+                                {% if user_profile.image %}
+                                <img class="avatar" src="{{ user_profile.image.url }}" alt="">
+                                {% else %}
+                                <span class="avatar" aria-hidden="true">{{ admin_initials|default:request.user.username|first|upper }}</span>
+                                {% endif %}
+                                <div class="min-w-0">
+                                    <span class="user-menu-name">{{ admin_display_name|default:request.user.username }}</span>
+                                    <span class="user-menu-mail">{{ request.user.email|default:request.user.username }}</span>
+                                </div>
+                            </div>
+                        </li>
+                        <li><a class="dropdown-item" href="{% url 'custom_admin_settings' %}"><i class="bi bi-person-gear"></i> Mi cuenta y ajustes</a></li>
+                        <li><a class="dropdown-item" href="{% url 'custom_admin_banners' %}"><i class="bi bi-images"></i> Banners de inicio</a></li>
+                        <li><a class="dropdown-item" href="/admin/" target="_blank" rel="noopener"><i class="bi bi-shield-lock"></i> Django admin</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="{% url 'account_logout' %}?next={% url 'custom_admin_login' %}" method="post" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger w-100"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="page-content" id="admin-content" tabindex="-1">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false">
+        {% for message in messages %}
+        <div class="toast-item is-{% if message.level_tag == 'error' %}danger{% elif message.level_tag == 'success' %}success{% elif message.level_tag == 'warning' %}warning{% else %}info{% endif %}"
+             role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}" data-autohide="6500">
+            <span class="toast-icon" aria-hidden="true">
+                <i class="bi {% if message.level_tag == 'error' %}bi-exclamation-octagon-fill{% elif message.level_tag == 'success' %}bi-check-circle-fill{% elif message.level_tag == 'warning' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+            </span>
+            <div class="toast-msg">{{ message }}</div>
+            <button type="button" class="toast-close" aria-label="Cerrar notificación"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/AdminPanel.js' %}?v=1"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,205 @@
+{% extends 'admin_base.html' %}
+{% load humanize %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li><a href="{% url 'custom_admin_products' %}">Productos</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">{% if is_edit %}Editar{% else %}Nuevo{% endif %}</li>
+            </ol>
+        </nav>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">
+            {% if is_edit %}Actualiza la información del producto. Los cambios se reflejan de inmediato en la tienda.
+            {% else %}Completa los datos para publicar un nuevo producto en el catálogo de ModuLab.{% endif %}
+        </p>
+    </div>
+    <div class="page-actions">
+        <a href="{% url 'custom_admin_products' %}" class="btn btn-soft">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver al catálogo
+        </a>
+        {% if is_edit %}
+        <a href="{% url 'custom_admin_product_delete' product_obj.id %}" class="btn btn-danger-soft">
+            <i class="bi bi-trash3" aria-hidden="true"></i> Eliminar
+        </a>
+        {% endif %}
+    </div>
+</header>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    {% if form.errors %}
+    <div class="form-alert" role="alert">
+        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+        <div>
+            <strong>Revisa los campos marcados.</strong> Hay {{ form.errors|length }} campo{{ form.errors|length|pluralize }} con errores.
+            {{ form.non_field_errors }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="form-layout">
+        <div class="panel-card">
+            <section class="form-section" aria-labelledby="prod-info-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="prod-info-title"><i class="bi bi-info-circle" aria-hidden="true"></i> Información principal</h2>
+                    <p class="form-section-desc">Nombre, clasificación y características visibles del producto.</p>
+                </div>
+                <div class="form-grid">
+                    {% include 'admin/_field.html' with field=form.name span=True %}
+
+                    <div class="field">
+                        <label class="form-label" for="{{ form.category.id_for_label }}">
+                            {{ form.category.label }}<span class="required-mark" aria-label="obligatorio">*</span>
+                        </label>
+                        {{ form.category }}
+                        {% if form.category.errors %}<span class="field-error" role="alert">{{ form.category.errors|join:" " }}</span>{% endif %}
+                    </div>
+
+                    <div class="field">
+                        <label class="form-label" for="{{ form.product_type.id_for_label }}">{{ form.product_type.label }}</label>
+                        {{ form.product_type }}
+                        <span class="field-help">Las subcategorías disponibles dependen de la categoría seleccionada.</span>
+                        {% if form.product_type.errors %}<span class="field-error" role="alert">{{ form.product_type.errors|join:" " }}</span>{% endif %}
+                    </div>
+
+                    {% include 'admin/_field.html' with field=form.brand %}
+                    {% include 'admin/_field.html' with field=form.model %}
+                    {% include 'admin/_field.html' with field=form.format %}
+
+                    <div class="field col-span">
+                        <label class="form-label" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+                        {{ form.description }}
+                        <span class="field-help">Describe las características, materiales o beneficios. Aparece en la ficha del producto.</span>
+                        {% if form.description.errors %}<span class="field-error" role="alert">{{ form.description.errors|join:" " }}</span>{% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="prod-price-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="prod-price-title"><i class="bi bi-cash-coin" aria-hidden="true"></i> Precio e inventario</h2>
+                    <p class="form-section-desc">Define cuánto cuesta y cuántas unidades tienes disponibles.</p>
+                </div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label class="form-label" for="{{ form.price.id_for_label }}">
+                            {{ form.price.label }}<span class="required-mark" aria-label="obligatorio">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text" aria-hidden="true">$</span>
+                            {{ form.price }}
+                        </div>
+                        <span class="field-help">Sin puntos ni separadores: por ejemplo, 1500000.</span>
+                        {% if form.price.errors %}<span class="field-error" role="alert">{{ form.price.errors|join:" " }}</span>{% endif %}
+                    </div>
+
+                    <div class="field">
+                        <label class="form-label" for="{{ form.stock.id_for_label }}">
+                            {{ form.stock.label }}<span class="required-mark" aria-label="obligatorio">*</span>
+                        </label>
+                        {{ form.stock }}
+                        <span class="field-help">Te avisaremos en el dashboard cuando queden 3 unidades o menos.</span>
+                        {% if form.stock.errors %}<span class="field-error" role="alert">{{ form.stock.errors|join:" " }}</span>{% endif %}
+                    </div>
+
+                    <div class="field col-span">
+                        <div class="switch-card">
+                            {{ form.available }}
+                            <div class="switch-text">
+                                <label class="switch-title" for="{{ form.available.id_for_label }}">{{ form.available.label }}</label>
+                                <span class="switch-desc">Si lo desactivas, el producto se oculta del catálogo sin borrar sus datos.</span>
+                            </div>
+                        </div>
+                        {% if form.available.errors %}<span class="field-error" role="alert">{{ form.available.errors|join:" " }}</span>{% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="prod-media-title">
+                <div class="form-section-head">
+                    <h2 class="form-section-title" id="prod-media-title"><i class="bi bi-image" aria-hidden="true"></i> Imagen y enlace</h2>
+                    <p class="form-section-desc">Una buena foto mejora la conversión. El slug se genera a partir del nombre.</p>
+                </div>
+                <div class="form-grid">
+                    <div class="field col-span">
+                        <label class="form-label" for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+                        <div class="upload-box">
+                            <div class="upload-preview" id="productImagePreview">
+                                {% if is_edit and product_obj.image %}
+                                <img src="{{ product_obj.image.url }}" alt="Imagen actual del producto" data-preview-img>
+                                {% else %}
+                                <span data-preview-placeholder aria-hidden="true"><i class="bi bi-image"></i></span>
+                                {% endif %}
+                            </div>
+                            <div class="upload-controls">
+                                {{ form.image }}
+                                <span class="form-text">
+                                    JPG, PNG o WebP. Recomendado 1000×1000 px con fondo claro.
+                                    {% if is_edit and product_obj.image %}Deja la imagen actual si no eliges otra.{% endif %}
+                                </span>
+                                {% if form.image.errors %}<span class="field-error" role="alert">{{ form.image.errors|join:" " }}</span>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {% include 'admin/_field.html' with field=form.slug span=True %}
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a href="{% url 'custom_admin_products' %}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-brand btn-lg">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    {% if is_edit %}Guardar cambios{% else %}Crear producto{% endif %}
+                </button>
+            </div>
+        </div>
+
+        <aside class="aside-stack" aria-label="Vista previa">
+            <section class="summary-card">
+                <h2 class="summary-title"><i class="bi bi-eye" aria-hidden="true"></i> Vista previa</h2>
+                <div class="summary-preview">
+                    {% if is_edit and product_obj.image %}
+                    <img src="{{ product_obj.image.url }}" alt="" style="width:100%; max-width:220px; aspect-ratio:1; object-fit:cover; border-radius:14px; border:1px solid var(--border);">
+                    {% else %}
+                    <span class="upload-preview" style="width:110px; height:110px;" aria-hidden="true"><i class="bi bi-box-seam"></i></span>
+                    {% endif %}
+                    <h3 class="summary-name">{% if is_edit %}{{ product_obj.name }}{% else %}Nombre del producto{% endif %}</h3>
+                    <p class="summary-sub">{% if is_edit %}{{ product_obj.category.name|default:"Sin categoría" }}{% else %}Se mostrará aquí al guardar{% endif %}</p>
+                </div>
+                {% if is_edit %}
+                <ul class="summary-list">
+                    <li><span>Precio</span><strong>{{ product_obj.price_cop }}</strong></li>
+                    <li><span>Stock</span><strong>{{ product_obj.stock }} unidad{{ product_obj.stock|pluralize:"es" }}</strong></li>
+                    <li><span>Estado</span><strong>{% if product_obj.available %}Visible{% else %}Oculto{% endif %}</strong></li>
+                    <li><span>Slug</span><strong><code class="code-pill">{{ product_obj.slug }}</code></strong></li>
+                </ul>
+                <a href="{% url 'shop:product_detail' product_obj.id product_obj.slug %}" target="_blank" rel="noopener" class="btn btn-soft w-100" style="margin-top:1rem;">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ver en la tienda
+                </a>
+                {% else %}
+                <p class="form-text" style="margin-top:0;">Los campos con <span class="required-mark">*</span> son obligatorios. Podrás editar el producto cuando quieras.</p>
+                {% endif %}
+            </section>
+
+            <section class="summary-card">
+                <h2 class="summary-title"><i class="bi bi-lightbulb" aria-hidden="true"></i> Consejos</h2>
+                <ul class="summary-list" style="gap:0.7rem;">
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">Usa un nombre claro y específico: aparece en el catálogo y en las búsquedas.</span></li>
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">Si el stock llega a 0, el producto se mostrará como agotado en la tienda.</span></li>
+                    <li style="align-items:flex-start;"><i class="bi bi-check2-circle" style="color:var(--brand-deep); margin-top:0.15rem;" aria-hidden="true"></i><span style="font-size:0.82rem; color:var(--text-2);">El slug no necesita edición: se calcula automáticamente desde el nombre.</span></li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</form>
+{% endblock %}

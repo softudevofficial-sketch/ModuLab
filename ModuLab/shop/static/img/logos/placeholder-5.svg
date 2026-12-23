@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">
+  <rect width="200" height="100" fill="transparent"/>
+  <polygon points="100,20 130,80 70,80" fill="#38bdf8"/>
+  <text x="50%" y="90%" font-family="SF Pro Rounded, sans-serif" font-size="22" font-weight="800" fill="#0f172a" text-anchor="middle" dy="0.35em">L5</text>
+</svg>

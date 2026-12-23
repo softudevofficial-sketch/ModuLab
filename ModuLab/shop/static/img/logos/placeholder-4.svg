@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" viewBox="0 0 160 100">
+  <rect width="160" height="100" fill="transparent"/>
+  <rect x="55" y="35" width="50" height="30" fill="#cbd5e1" rx="4"/>
+  <text x="50%" y="75%" font-family="SF Pro Rounded, sans-serif" font-size="20" font-weight="800" fill="#94a3b8" text-anchor="middle" dy="0.35em">L4</text>
+</svg>

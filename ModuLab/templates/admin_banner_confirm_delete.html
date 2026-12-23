@@ -1,0 +1,52 @@
+{% extends 'admin_base.html' %}
+
+{% block title %}Eliminar banner{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <div>
+        <nav aria-label="Ruta de navegación">
+            <ol class="breadcrumb-mini">
+                <li><a href="{% url 'custom_admin_dashboard' %}">Dashboard</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li><a href="{% url 'custom_admin_banners' %}">Banners</a></li>
+                <li class="sep" aria-hidden="true"><i class="bi bi-chevron-right"></i></li>
+                <li class="current" aria-current="page">Eliminar</li>
+            </ol>
+        </nav>
+    </div>
+</header>
+
+<div class="confirm-wrap">
+    <section class="confirm-card" aria-labelledby="confirm-title">
+        <span class="confirm-icon" aria-hidden="true"><i class="bi bi-image"></i></span>
+        <h1 class="confirm-title" id="confirm-title">
+            ¿Eliminar {% if banner.title %}el banner «{{ banner.title }}»{% else %}este banner{% endif %}?
+        </h1>
+
+        {% if banner.image %}
+        <div style="margin: 0 auto 1.2rem; max-width: 280px;">
+            <img src="{{ banner.image.url }}" alt="Banner {{ banner.title|default:'' }}"
+                 style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:14px; border:1px solid var(--border);">
+        </div>
+        {% endif %}
+
+        <p class="confirm-text">
+            Orden <strong>{{ banner.order }}</strong> · {% if banner.active %}Visible en la portada{% else %}Oculto actualmente{% endif %}.
+            Esta acción no se puede deshacer y el banner dejará de mostrarse en la tienda.
+        </p>
+
+        <div class="confirm-actions">
+            <a href="{% url 'custom_admin_banners' %}" class="btn btn-soft btn-lg">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Cancelar
+            </a>
+            <form method="post" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-lg w-100">
+                    <i class="bi bi-trash3" aria-hidden="true"></i> Sí, eliminar banner
+                </button>
+            </form>
+        </div>
+    </section>
+</div>
+{% endblock %}

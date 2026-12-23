@@ -1,0 +1,89 @@
+================================================================================
+GUIA RAPIDA: CONTROL DE VERSIONES (GIT) Y DESPLIEGUE EN PRODUCCION (RENDER)
+Proyecto: MyShop (Tienda E-Commerce Django)
+Repositorio: https://github.com/JFDOCM2006/myshop
+URL de la Tienda: https://myshop-wgdz.onrender.com
+================================================================================
+
+1. FLUJO DIARIO: GUARDAR Y SUBIR CUALQUIER CAMBIO A GITHUB
+--------------------------------------------------------------------------------
+Cada vez que hagas cambios en tu codigo (archivos HTML, CSS, views, etc.) y 
+quieras guardarlos y que se actualicen en tu tienda en vivo:
+
+Paso 1: Abrir la terminal en la carpeta principal del proyecto:
+        c:\Proyecto Juan David\shop_jd - copia
+
+Paso 2: Revisar que archivos has modificado:
+        git status
+
+Paso 3: Preparar todos los cambios para guardar:
+        git add .
+
+Paso 4: Crear el punto de guardado con una descripcion clara:
+        git commit -m "Explicacion breve de lo que hiciste"
+
+Paso 5: Subir los cambios a GitHub:
+        git push origin main
+
+NOTA: En cuanto ejecutas "git push origin main", Render detecta el cambio
+automaticamente y redespliega tu tienda en 1 o 2 minutos sin que tengas que 
+hacer nada en la pagina de Render.
+
+
+2. CASOS ESPECIALES DE DESARROLLO
+--------------------------------------------------------------------------------
+
+A) SI INSTALAS UNA NUEVA LIBRERIA EN PYTHON:
+   1. Agrega el nombre y version de la libreria al archivo "requirements.txt".
+   2. Guarda y sube los cambios:
+      git add requirements.txt
+      git commit -m "Agregar nueva libreria X"
+      git push origin main
+
+B) SI MODIFICAS MODELOS DE BASE DE DATOS (models.py):
+   1. Crea las migraciones localmente:
+      .\myvenv\Scripts\python.exe myshop/manage.py makemigrations
+   2. Sube las migraciones generadas a GitHub:
+      git add .
+      git commit -m "Nuevas migraciones para el modelo X"
+      git push origin main
+      (Render ejecutara "python manage.py migrate" de forma automatica).
+
+C) ADMINISTRACIÓN DE PRODUCTOS Y PERSISTENCIA EN LA NUBE:
+   1. Para agregar, editar o ELIMINAR productos en la tienda en vivo, hazlo
+      directamente desde el panel de producción:
+      https://myshop-wgdz.onrender.com/admin-productos/
+   
+   IMPORTANTE: El Build Command en Render NO debe tener "loaddata", ya que de
+   lo contrario volvería a insertar los productos viejos en cada despliegue.
+   El Build Command correcto es:
+   pip install -r requirements.txt && python myshop/manage.py collectstatic --noinput && python myshop/manage.py migrate
+
+
+3. COMANDOS UTILES DE CONTROL DE VERSIONES (GIT)
+--------------------------------------------------------------------------------
+
+- Ver el historial reciente de commits:
+  git log --oneline -n 10
+
+- Descartar cambios locales no guardados en un archivo especifico:
+  git checkout -- ruta/al/archivo.py
+
+- Descartar TODOS los cambios locales no confirmados:
+  git restore .
+
+- Descargar cambios que se hayan hecho directamente en GitHub:
+  git pull origin main
+
+- Ver la rama actual y conexion al repositorio remoto:
+  git remote -v
+
+
+4. ENLACES Y PANELES IMPORTANTES
+--------------------------------------------------------------------------------
+- Tu Tienda en Vivo:     https://myshop-wgdz.onrender.com
+- Panel de Administrador: https://myshop-wgdz.onrender.com/admin/
+- Panel de Control Render: https://dashboard.render.com
+- Repositorio en GitHub:   https://github.com/JFDOCM2006/myshop
+- Google Cloud Console:    https://console.cloud.google.com/apis/credentials
+================================================================================

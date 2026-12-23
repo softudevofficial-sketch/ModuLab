@@ -1,0 +1,36 @@
+{% extends "shop/inicio.html" %}
+{% load static humanize %}
+
+{% block title %}
+Productos
+{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-2xl font-bold text-gray-800 mb-6">Nuestros productos</h1>
+
+  <!-- Grid de tarjetas -->
+  <div class="product-grid">
+    {% for product in products %}
+    <div class="product-card">
+
+      <!-- Imagen -->
+      <a href="{{ product.get_absolute_url }}">
+        <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}"
+          alt="{{ product.name }}">
+      </a>
+
+      <!-- Contenido -->
+      <div class="card-body">
+        <h2>{{ product.name }}</h2>
+        <p class="category">{{ product.category }}</p>
+        <p class="price">{{ product.price_cop }}</p>
+
+        <!-- Botón -->
+        <a href="{{ product.get_absolute_url }}" class="btn">Ver producto</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

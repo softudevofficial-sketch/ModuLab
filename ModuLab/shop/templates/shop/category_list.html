@@ -1,0 +1,60 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}Categorías | MyShop{% endblock %}
+
+{% block content %}
+<style>
+    .cat-gradient-1 {
+        background: linear-gradient(135deg, #00d1b2 0%, #28A745 100%);
+    }
+
+    .cat-gradient-2 {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .cat-gradient-3 {
+        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+    }
+
+    .cat-gradient-4 {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+</style>
+
+<div class="category-page_wrapper">
+    <div class="category-header">
+        <h1>Explora nuestras Categorías</h1>
+        <p>Encuentra todo lo que buscas organizado para ti</p>
+    </div>
+
+    <div class="category-grid-modern">
+        {% for category in categories %}
+        <a href="{{ category.get_absolute_url }}" class="category-card-modern">
+            <div
+                class="card-image-header {% cycle 'cat-gradient-1' 'cat-gradient-2' 'cat-gradient-3' 'cat-gradient-4' %}">
+                <div class="card-image-flex">
+                    <i class="bi bi-grid-fill"></i>
+                </div>
+            </div>
+
+            <div class="card-body-modern">
+                <div class="card-title-section">
+                    <h2>{{ category.name }}</h2>
+                    <p class="description">Ver todos los productos de {{ category.name }}</p>
+                </div>
+
+                <div class="card-footer-modern">
+                    <span class="view-more">Explorar <i class="bi bi-arrow-right-short"></i></span>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="no-categories" style="grid-column: 1/-1; text-align: center; padding: 40px;">
+            <h3>No hay categorías disponibles</h3>
+            <p>Vuelve más tarde para ver nuestras nuevas colecciones.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
